@@ -118,6 +118,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
           <div className="rf-footer-bottom">
             <span>© {new Date().getFullYear()} {brand.name} — A Product of <a href="https://futuresolutionai.com" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color: 'inherit' }}>FutureSolutionAI</a></span>
+            <div className="rf-footer-directree">
+              <a href="https://www.directree.io" target="_blank" rel="noopener"><img src="https://www.directree.io/badge/directree-badge-lightmode.svg" alt="Verified on directree" width="200" height="37" /></a>
+            </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
               <button type="button" onClick={openSettings} className="rf-cookie-settings-link" data-testid="button-cookie-settings">
                 Cookie Settings

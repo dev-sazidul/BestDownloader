@@ -1538,5 +1538,19 @@
   outline: 2px solid hsl(var(--rf-accent) / 0.35);
   border-color: hsl(var(--rf-accent));
 }
+.rf-footer-bottom {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.rf-footer-directree {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+.rf-footer-directree img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
 
 
