@@ -9,6 +9,24 @@ import { VideoUrlForm } from '@/components/video-url-form';
 import { useVideoLookup } from '@/hooks/use-video-lookup';
 import { NotFoundPage } from '@/views/info-pages';
 
+const platformGuidesBySlug: Record<string, { href: string; label: string }[]> = {
+  facebook: [
+    { href: '/blog/how-to-download-facebook-reels-video-free', label: 'Facebook Reels Download Guide' },
+    { href: '/reelfetch-vs-snapsave', label: 'ReelFetch vs SnapSave' },
+    { href: '/reelfetch-in-numbers', label: 'ReelFetch in Numbers' },
+  ],
+  youtube: [
+    { href: '/reelfetch-vs-savefrom', label: 'ReelFetch vs SaveFrom' },
+    { href: '/best-free-video-downloader-online', label: 'Best Free Video Downloader Online' },
+    { href: '/reelfetch-in-numbers', label: 'ReelFetch in Numbers' },
+  ],
+  tiktok: [
+    { href: '/blog/how-to-download-tiktok-video-without-watermark-free', label: 'TikTok Video Download Guide' },
+    { href: '/reelfetch-vs-ssstik', label: 'ReelFetch vs SSSTik' },
+    { href: '/reelfetch-in-numbers', label: 'ReelFetch in Numbers' },
+  ],
+};
+
 export default function PlatformPage({ slug }: { slug: string }) {
   const platform = getPlatformById(slug);
   const lookup = useVideoLookup();
@@ -75,6 +93,12 @@ export default function PlatformPage({ slug }: { slug: string }) {
           </div>
         )}
 
+        {platform.directAnswer && (
+          <p style={{ margin: '0 0 28px', fontSize: 15, lineHeight: 1.65, color: 'hsl(216 14% 34%)' }}>
+            {platform.directAnswer}
+          </p>
+        )}
+
         <section className="rf-platform-faq" aria-labelledby="platform-steps-title">
           <h2 id="platform-steps-title">How to use ReelFetch for {platform.name}</h2>
           <ol className="rf-steps">
@@ -112,10 +136,13 @@ export default function PlatformPage({ slug }: { slug: string }) {
         </section>
 
         <section className="rf-platform-faq" aria-labelledby="related-title">
-          <h2 id="related-title">Other download pages</h2>
+          <h2 id="related-title">Other download pages &amp; guides</h2>
           <nav className="rf-related" aria-label="Related platforms">
             {platformRegistry.filter((item) => item.id !== platform.id).map((item) => (
               <Link key={item.id} href={`/platform/${item.id}`}>{item.name} downloader</Link>
+            ))}
+            {(platformGuidesBySlug[platform.id] ?? []).map((guide) => (
+              <Link key={guide.href} href={guide.href}>{guide.label}</Link>
             ))}
             <Link href="/faq">Downloader FAQ</Link>
             <Link href="/copyright">Copyright policy</Link>

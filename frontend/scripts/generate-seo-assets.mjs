@@ -29,7 +29,12 @@ function getSiteOrigin() {
   if (configured) {
     try {
       const url = new URL(configured);
-      if (url.protocol === 'https:' || url.protocol === 'http:') return url.origin;
+      if (url.protocol === 'https:' || url.protocol === 'http:') {
+        if (url.hostname.toLowerCase() === 'www.bestdownloader.site') {
+          return DEFAULT_ORIGIN;
+        }
+        return url.origin;
+      }
     } catch {
       /* Fall back to the public site when the env value is not a valid origin. */
     }
@@ -52,6 +57,11 @@ const publicRoutes = [
   { path: '/privacy', priority: '0.3', changefreq: 'yearly', lastmod: CORE_LASTMOD },
   { path: '/terms', priority: '0.3', changefreq: 'yearly', lastmod: CORE_LASTMOD },
   { path: '/copyright', priority: '0.3', changefreq: 'yearly', lastmod: CORE_LASTMOD },
+  { path: '/reelfetch-vs-snapsave', priority: '0.7', changefreq: 'monthly', lastmod: '2026-12-17' },
+  { path: '/reelfetch-vs-ssstik', priority: '0.7', changefreq: 'monthly', lastmod: '2026-12-17' },
+  { path: '/reelfetch-vs-savefrom', priority: '0.7', changefreq: 'monthly', lastmod: '2026-12-17' },
+  { path: '/best-free-video-downloader-online', priority: '0.7', changefreq: 'monthly', lastmod: '2026-12-17' },
+  { path: '/reelfetch-in-numbers', priority: '0.7', changefreq: 'monthly', lastmod: '2026-12-17' },
   ...blogEntries.map(({ slug, lastmod }) => ({ path: `/blog/${slug}`, priority: '0.7', changefreq: 'monthly', lastmod })),
   ...registry.platforms
     .filter((platform) => platform.status === 'Available')
@@ -78,6 +88,22 @@ ${sitemapUrls}
 const robots = `User-agent: *
 Allow: /
 Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
 Sitemap: ${origin}/sitemap.xml
 `;
 

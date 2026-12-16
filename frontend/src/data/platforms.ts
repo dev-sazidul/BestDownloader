@@ -34,6 +34,7 @@ type PlatformConfig = {
   seoDescription: string;
   headline: string;
   intro: string;
+  directAnswer?: string;
   steps: string[];
   note: string;
   troubleshooting: string[];

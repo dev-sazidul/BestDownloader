@@ -26,10 +26,29 @@ const securityHeaders = [
   },
 ];
 
+const WWW_HOST_HEADER_PATTERN =
+  '[wW][wW][wW]\\.[bB][eE][sS][tT][dD][oO][wW][nN][lL][oO][aA][dD][eE][rR]\\.[sS][iI][tT][eE](?::\\d+)?(?:\\s*,.*)?';
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Keep normal local builds; Docker copies the minimal standalone server into its image.
   output: process.env.DOCKER_BUILD === '1' ? 'standalone' : undefined,
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www\\.bestdownloader\\.site' }],
+        destination: 'https://bestdownloader.site/:path*',
+        statusCode: 301,
+      },
+      {
+        source: '/:path*',
+        has: [{ type: 'header', key: 'x-forwarded-host', value: WWW_HOST_HEADER_PATTERN }],
+        destination: 'https://bestdownloader.site/:path*',
+        statusCode: 301,
+      },
+    ];
+  },
   async headers() {
     return [
       {

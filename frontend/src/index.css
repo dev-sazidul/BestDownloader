@@ -1552,5 +1552,113 @@
   max-width: 100%;
   height: auto;
 }
+.rf-compare-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 16px 0 28px;
+  border: 1px solid hsl(216 24% 88%);
+  border-radius: 13px;
+  background: white;
+}
+.rf-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+.rf-compare-table th,
+.rf-compare-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid hsl(216 24% 91%);
+  vertical-align: top;
+  line-height: 1.5;
+}
+.rf-compare-table thead th {
+  background: hsl(213 38% 97%);
+  color: hsl(var(--rf-navy));
+  font-weight: 700;
+}
+.rf-compare-table tbody th {
+  color: hsl(var(--rf-navy));
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rf-compare-table tbody td {
+  color: hsl(216 13% 38%);
+}
+.rf-compare-table tbody tr:last-child th,
+.rf-compare-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.rf-footer-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(130px, 1fr));
+  gap: 24px 32px;
+  flex: 1;
+  max-width: 640px;
+}
+.rf-footer-group-title {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: hsl(216 14% 46%);
+  margin-bottom: 10px;
+}
+.rf-footer-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.rf-footer-group a {
+  color: hsl(216 16% 32%);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  line-height: 1.5;
+  display: inline-block;
+  padding: 2px 0;
+}
+.rf-footer-group a:hover {
+  color: hsl(213 66% 38%);
+}
+.rf-compare-links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.rf-compare-link-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  background: white;
+  border: 1px solid hsl(216 24% 88%);
+  border-radius: 12px;
+  color: hsl(var(--rf-navy));
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.rf-compare-link-card:hover {
+  border-color: hsl(var(--rf-accent));
+  transform: translateY(-1px);
+}
+@media (max-width: 719px) {
+  .rf-footer-groups {
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .rf-footer-groups {
+    grid-template-columns: 1fr;
+  }
+}
 
 

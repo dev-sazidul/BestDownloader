@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Calendar, Clock, Share2, Tag } from 'lucide-react';
 import { blogs, getBlogPostBySlug } from '@/data/blogs';
 import { buildMetadata } from '@/lib/seo';
-import { getBlogPostJsonLd, getBreadcrumbJsonLd } from '@/lib/structured-data';
+import { getBlogPostJsonLd, getBreadcrumbJsonLd, getFaqOnlyJsonLd } from '@/lib/structured-data';
 import { DEFAULT_SITE_URL } from '@/config/brand';
 import { FutureSolutionBadge } from '@/components/ecosystem-tools';
 
@@ -32,6 +32,7 @@ export default async function BlogPostPage({ params }: Props) {
     { name: 'Blog', url: `${DEFAULT_SITE_URL}/blog` },
     { name: post.title, url: `${DEFAULT_SITE_URL}/blog/${post.slug}` },
   ]);
+  const faqJsonLd = post.faqs && post.faqs.length > 0 ? getFaqOnlyJsonLd(post.faqs) : null;
 
   const otherPosts = blogs.filter((b) => b.slug !== post.slug).slice(0, 3);
 
@@ -45,6 +46,12 @@ export default async function BlogPostPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      )}
 
       <article className="rf-article-wrapper">
         <header className="rf-article-header">
@@ -89,6 +96,23 @@ export default async function BlogPostPage({ params }: Props) {
             dangerouslySetInnerHTML={{ __html: post.content }}
           />
 
+          {post.faqs && post.faqs.length > 0 && (
+            <section className="rf-platform-faq" aria-labelledby="blog-faq-title" style={{ marginBottom: 32 }}>
+              <h2 id="blog-faq-title">Frequently Asked Questions</h2>
+              <div className="rf-faq-list">
+                {post.faqs.map((faq) => (
+                  <details className="rf-faq-item" key={faq.question}>
+                    <summary className="rf-faq-question">
+                      <span>{faq.question}</span>
+                      <span aria-hidden="true">+</span>
+                    </summary>
+                    <div className="rf-faq-answer">{faq.answer}</div>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
+
           <div className="rf-article-tags-section">
             <span className="rf-article-tags-label"><Tag size={14} /> Tags:</span>
             <div className="rf-blog-card-tags">
@@ -96,6 +120,27 @@ export default async function BlogPostPage({ params }: Props) {
                 <span key={tag} className="rf-blog-tag">#{tag}</span>
               ))}
             </div>
+          </div>
+
+          <div className="rf-article-author-card" style={{ marginBottom: 24 }}>
+            <div className="rf-article-author-header">
+              <div>
+                <span className="rf-eyebrow" style={{ fontSize: 10 }}>Try ReelFetch</span>
+                <h3>Download Public Videos Free (No Account)</h3>
+              </div>
+              <Link href="/#tool" className="rf-button rf-button-primary">
+                Try ReelFetch <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
+            <nav className="rf-related" aria-label="Related tools and comparisons" style={{ marginTop: 12 }}>
+              <Link href="/platform/facebook">Facebook Video Downloader</Link>
+              <Link href="/platform/youtube">YouTube Video Downloader</Link>
+              <Link href="/platform/tiktok">TikTok Video Downloader</Link>
+              <Link href="/best-free-video-downloader-online">Best Free Video Downloader Online</Link>
+              <Link href="/reelfetch-vs-snapsave">ReelFetch vs SnapSave</Link>
+              <Link href="/reelfetch-vs-ssstik">ReelFetch vs SSSTik</Link>
+              <Link href="/reelfetch-in-numbers">ReelFetch in Numbers</Link>
+            </nav>
           </div>
 
           <div className="rf-article-author-card">

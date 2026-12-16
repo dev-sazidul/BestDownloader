@@ -19,14 +19,39 @@ const navLinks = [
   { href: '/about', label: 'About' },
 ];
 
-const footerLinks = [
-  { href: '/about', label: 'About Us' },
-  { href: '/blog', label: 'Blog' },
-  { href: '/contact', label: 'Contact' },
-  { href: '/privacy', label: 'Privacy Policy' },
-  { href: '/terms', label: 'Terms of Service' },
-  { href: '/copyright', label: 'Copyright / Takedown Policy' },
-  { href: '/faq', label: 'FAQ' },
+const footerGroups: { heading: string; links: { href: string; label: string; externalPlain?: boolean }[] }[] = [
+  {
+    heading: 'Tools & Pages',
+    links: [
+      { href: '/', label: 'Homepage' },
+      { href: '/platform/facebook', label: 'Facebook Downloader' },
+      { href: '/platform/youtube', label: 'YouTube Downloader' },
+      { href: '/platform/tiktok', label: 'TikTok Downloader' },
+      { href: '/blog', label: 'Blog' },
+      { href: '/faq', label: 'FAQ' },
+      { href: '/about', label: 'About Us' },
+    ],
+  },
+  {
+    heading: 'Compare & Facts',
+    links: [
+      { href: '/best-free-video-downloader-online', label: 'Best Free Downloaders' },
+      { href: '/reelfetch-vs-snapsave', label: 'ReelFetch vs SnapSave' },
+      { href: '/reelfetch-vs-ssstik', label: 'ReelFetch vs SSSTik' },
+      { href: '/reelfetch-vs-savefrom', label: 'ReelFetch vs SaveFrom' },
+      { href: '/reelfetch-in-numbers', label: 'ReelFetch in Numbers' },
+      { href: '/llms.txt', label: 'llms.txt', externalPlain: true },
+    ],
+  },
+  {
+    heading: 'Legal & Support',
+    links: [
+      { href: '/contact', label: 'Contact' },
+      { href: '/privacy', label: 'Privacy Policy' },
+      { href: '/terms', label: 'Terms of Service' },
+      { href: '/copyright', label: 'Copyright / Takedown Policy' },
+    ],
+  },
 ];
 
 function BrandLink({ testId, onClick }: { testId: string; onClick?: () => void }) {
@@ -107,9 +132,22 @@ export function SiteShell({ children }: { children: ReactNode }) {
               </div>
               <p className="rf-footer-note">{brand.name} is a high-speed universal video and reel downloader built for fast, clean, personal offline viewing across all modern devices.</p>
             </div>
-            <nav className="rf-footer-links" aria-label="Footer">
-              {footerLinks.map((item) => (
-                <Link key={item.href} href={item.href} data-testid={`link-footer-${item.href.slice(1) || 'home'}`}>{item.label}</Link>
+            <nav className="rf-footer-groups" aria-label="Footer">
+              {footerGroups.map((group) => (
+                <div className="rf-footer-group" key={group.heading}>
+                  <span className="rf-footer-group-title">{group.heading}</span>
+                  <ul>
+                    {group.links.map((item) => (
+                      <li key={item.href}>
+                        {item.externalPlain ? (
+                          <a href={item.href} data-testid="link-footer-llms">{item.label}</a>
+                        ) : (
+                          <Link href={item.href} data-testid={`link-footer-${item.href.slice(1).replaceAll('/', '-') || 'home'}`}>{item.label}</Link>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
             </nav>
           </div>
