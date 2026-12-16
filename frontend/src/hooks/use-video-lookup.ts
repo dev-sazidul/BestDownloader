@@ -14,7 +14,16 @@ import {
 const idle: Notice = { kind: 'idle', text: '' };
 
 function noticeKind(code?: string): Notice['kind'] {
-  if (code === 'PROVIDER_NOT_CONFIGURED' || code === 'LINK_ID_UNAVAILABLE' || code === 'LOGIN_REQUIRED' || code === 'VIDEO_NOT_AVAILABLE' || code === 'VIDEO_NOT_PERMITTED' || code === 'VIDEO_NOT_FOUND') {
+  if (
+    code === 'PROVIDER_NOT_CONFIGURED' ||
+    code === 'PROVIDER_BLOCKED' ||
+    code === 'PROVIDER_UNAVAILABLE' ||
+    code === 'LINK_ID_UNAVAILABLE' ||
+    code === 'LOGIN_REQUIRED' ||
+    code === 'VIDEO_NOT_AVAILABLE' ||
+    code === 'VIDEO_NOT_PERMITTED' ||
+    code === 'VIDEO_NOT_FOUND'
+  ) {
     return 'warning';
   }
   return 'error';
