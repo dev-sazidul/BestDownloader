@@ -77,10 +77,22 @@ def test_build_format_selector_and_error_mapping():
     assert 'height<=720' in build_format_selector('720p')
     assert 'bestvideo[ext=mp4]' in build_format_selector('source')
 
-    assert map_ytdlp_error('Sign in to confirm you are not a bot; use --cookies').status_code == 403
-    assert map_ytdlp_error('This video is unavailable').status_code == 404
-    assert map_ytdlp_error('HTTP Error 429: Too Many Requests').status_code == 503
-    assert map_ytdlp_error('Some generic extraction error').status_code == 422
+    bot_err = map_ytdlp_error("ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you're not a bot. Use --cookies for the authentication.", platform='youtube')
+    assert bot_err.status_code == 503
+    assert bot_err.code == 'PROVIDER_BLOCKED'
+    assert 'YouTube is temporarily blocking' in bot_err.message
+
+    private_err = map_ytdlp_error('ERROR: [youtube] abc: Private video. Sign in if you have been granted access', platform='youtube')
+    assert private_err.status_code == 403
+    assert private_err.code == 'LOGIN_REQUIRED'
+
+    age_err = map_ytdlp_error('ERROR: [youtube] abc: Sign in to confirm your age. This video may be inappropriate for some users.', platform='youtube')
+    assert age_err.status_code == 403
+    assert age_err.code == 'LOGIN_REQUIRED'
+
+    assert map_ytdlp_error('This video is unavailable', platform='youtube').status_code == 404
+    assert map_ytdlp_error('HTTP Error 429: Too Many Requests', platform='youtube').status_code == 503
+    assert map_ytdlp_error('Some generic extraction error', platform='youtube').status_code == 422
 
 
 def test_ytdlp_lookup_parses_metadata():
@@ -191,6 +203,26 @@ def test_ytdlp_base_args_includes_cookies_only_when_file_exists(tmp_path):
     assert args[idx + 1] == str(cookie_file)
 
 
+def test_ytdlp_youtube_bot_block_retries_with_fallback_client():
+    app_cfg = config(enable_yt_dlp=True)
+    provider = YtDlpVideoProvider(app_cfg)
+    fake_info = {'id': 'jNQXAC9IVRw', 'title': 'Me at the zoo', 'formats': []}
+    calls = []
+
+    async def fake_sub(args, timeout_seconds, platform='video'):
+        calls.append(args)
+        if len(calls) == 1:
+            raise ApiError(503, 'PROVIDER_BLOCKED', 'YouTube is temporarily blocking this request, please try again shortly.')
+        return json.dumps(fake_info).encode(), b''
+
+    with patch.object(provider, '_run_subprocess', side_effect=fake_sub):
+        lookup = run(provider.lookup(urlsplit('https://www.youtube.com/watch?v=jNQXAC9IVRw')))
+
+    assert lookup.title == 'Me at the zoo'
+    assert len(calls) == 2
+    assert 'youtube:player_client=mweb,web_safari' in calls[1]
+
+
 def test_videos_service_full_ytdlp_flow():
     from app.providers.facebook.provider import FacebookVideoProvider
 
@@ -241,3 +273,23 @@ def test_ytdlp_base_args_includes_cookies_only_when_file_exists(tmp_path):
     args = YtDlpVideoProvider(valid_cfg)._base_args()
     idx = args.index('--cookies')
     assert args[idx + 1] == str(cookie_file)
+
+
+def test_ytdlp_youtube_bot_block_retries_with_fallback_client():
+    app_cfg = config(enable_yt_dlp=True)
+    provider = YtDlpVideoProvider(app_cfg)
+    fake_info = {'id': 'jNQXAC9IVRw', 'title': 'Me at the zoo', 'formats': []}
+    calls = []
+
+    async def fake_sub(args, timeout_seconds, platform='video'):
+        calls.append(args)
+        if len(calls) == 1:
+            raise ApiError(503, 'PROVIDER_BLOCKED', 'YouTube is temporarily blocking this request, please try again shortly.')
+        return json.dumps(fake_info).encode(), b''
+
+    with patch.object(provider, '_run_subprocess', side_effect=fake_sub):
+        lookup = run(provider.lookup(urlsplit('https://www.youtube.com/watch?v=jNQXAC9IVRw')))
+
+    assert lookup.title == 'Me at the zoo'
+    assert len(calls) == 2
+    assert 'youtube:player_client=mweb,web_safari' in calls[1]

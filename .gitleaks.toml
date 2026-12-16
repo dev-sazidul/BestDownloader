@@ -1,0 +1,12 @@
+title = "ReelFetch Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore gitignored local build caches and virtual environments"
+paths = [
+  '''^frontend/\.next/''',
+  '''^backend/\.venv/''',
+  '''^frontend/node_modules/''',
+]
