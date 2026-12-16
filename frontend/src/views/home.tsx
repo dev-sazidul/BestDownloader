@@ -40,6 +40,13 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
+      <section aria-label="About ReelFetch" style={{ padding: '24px 0 0' }}>
+        <div className="rf-container">
+          <p style={{ margin: '0 auto', maxWidth: 740, textAlign: 'center', fontSize: 15, lineHeight: 1.65, color: 'hsl(216 14% 38%)' }}>
+            ReelFetch is a free online video downloader. Paste a public Facebook, YouTube, or TikTok link, choose a quality the source provides, and download — no account required. Instagram, X, Pinterest, and Reddit are Coming Soon.
+          </p>
+        </div>
+      </section>
       <EcosystemSection />
       <PlatformGrid />
       <HowItWorks />
@@ -53,6 +60,45 @@ export default function HomePage() {
           </div>
           <FaqAccordion items={homeFaq} defaultIndex={0} idPrefix="home-faq" />
           <Link href="/faq" className="rf-text-link" data-testid="link-more-faq">Read more questions <ArrowRight size={15} aria-hidden="true" /></Link>
+        </div>
+      </section>
+      <section className="rf-section" id="compare-and-learn" aria-labelledby="compare-learn-heading">
+        <div className="rf-container">
+          <div className="rf-section-heading">
+            <span className="rf-eyebrow">Compare &amp; learn</span>
+            <h2 id="compare-learn-heading">Guides, comparisons, and verified facts.</h2>
+            <p>Explore side-by-side downloader comparisons, step-by-step guides, and plain facts about ReelFetch.</p>
+          </div>
+          <div className="rf-compare-links-grid">
+            <Link href="/best-free-video-downloader-online" className="rf-compare-link-card">
+              <span>Best Free Video Downloader Online</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+            <Link href="/reelfetch-vs-snapsave" className="rf-compare-link-card">
+              <span>ReelFetch vs SnapSave</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+            <Link href="/reelfetch-vs-ssstik" className="rf-compare-link-card">
+              <span>ReelFetch vs SSSTik</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+            <Link href="/reelfetch-vs-savefrom" className="rf-compare-link-card">
+              <span>ReelFetch vs SaveFrom</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+            <Link href="/reelfetch-in-numbers" className="rf-compare-link-card">
+              <span>ReelFetch in Numbers</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+            <Link href="/blog/how-to-download-facebook-reels-video-free" className="rf-compare-link-card">
+              <span>How to Download Facebook Reels Free</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+            <Link href="/blog/how-to-download-tiktok-video-without-watermark-free" className="rf-compare-link-card">
+              <span>How to Download TikTok Videos Free</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
       <section className="rf-section rf-closing">

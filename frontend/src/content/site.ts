@@ -5,27 +5,35 @@ export type FaqItem = { question: string; answer: string };
 export const homeFaq: FaqItem[] = [
   {
     question: 'How do I download a public Facebook, YouTube, or TikTok video?',
-    answer: 'Copy the public video, Reel, or Short link, paste it into the field on this page, and choose Find Video. Then pick one of the available qualities returned for that video.',
+    answer: 'Copy the public video, Reel, or Short link from Facebook, YouTube, or TikTok, paste it into the input box on this page, and select Find Video. Choose one of the available qualities returned by the source and click Download to stream the file through your browser.',
   },
   {
-    question: 'Which platforms are currently available on ReelFetch?',
-    answer: 'Facebook, YouTube, and TikTok public videos are currently active. Instagram, X, Reddit, and Pinterest are marked Coming Soon because they currently require login cookies or restrict unauthenticated server lookups.',
+    question: 'Is ReelFetch free?',
+    answer: 'Yes, ReelFetch is free to use. There are no paywalls, subscriptions, or fees to look up a public video link and download an available file.',
   },
   {
-    question: 'Does ReelFetch charge a fee or require an account?',
-    answer: 'No. ReelFetch does not ask you to register, log in, or pay to check a public link.',
+    question: 'Do I need an account to download?',
+    answer: 'No account or sign-up is required. You can paste a public link and download directly in your browser without registering or sharing personal credentials.',
   },
   {
-    question: 'What video quality and format will I get?',
-    answer: 'You get the MP4 or original format returned by the source for that link. Selectable resolutions (such as 1080p, 720p, 480p, or 360p) appear only when the source provides them; if only a single stream is exposed, Original / Best available is shown.',
+    question: 'Which platforms are available, and which are coming soon?',
+    answer: 'Facebook, YouTube, and TikTok public videos are currently Available. Instagram, X, Pinterest, and Reddit are marked Coming Soon because they currently restrict unauthenticated server lookups or require login.',
   },
   {
-    question: 'Where are downloaded files saved on my device?',
-    answer: 'Your browser streams the file directly to its default Downloads folder. On iPhone (Safari), downloaded videos appear in the Files app under Downloads rather than directly in Photos. On Android, check Chrome Downloads or your Files app.',
+    question: 'What video quality will I get?',
+    answer: 'ReelFetch only lists the real qualities that the source platform returns for that specific video, up to 2160p when provided. Missing or higher resolutions are never faked or upscaled; if only one stream is available, Original / Best available is offered.',
   },
   {
-    question: 'Can I download private, age-gated, or restricted videos?',
-    answer: 'No. ReelFetch does not log into source platforms or bypass access controls. Private accounts, deleted posts, live streams in progress, and region-blocked videos cannot be downloaded.',
+    question: 'Can I download private or login-only videos?',
+    answer: 'No. ReelFetch does not log into source platforms or bypass access controls, so private accounts, login-only posts, deleted videos, and restricted streams cannot be downloaded.',
+  },
+  {
+    question: 'Where is the downloaded file saved?',
+    answer: 'Files stream directly to your browser’s default Downloads folder on desktop and Android. On iPhone using Safari, downloaded videos are saved in the Files app under Downloads rather than directly in the Photos gallery.',
+  },
+  {
+    question: 'Is it legal to download videos?',
+    answer: 'Only download videos that you own, created yourself, or have permission from the rights holder to save for personal offline viewing. Always respect copyright laws and the terms of service of the source platform.',
   },
 ];
 
@@ -45,10 +53,6 @@ export const moreFaq: FaqItem[] = [
   {
     question: 'Why did my video link return an error or timeout?',
     answer: 'Verify that the URL starts with https:// or http://, belongs to an active supported platform, and is publicly viewable without signing in. Temporary platform rate limits or videos over 512 MB can also trigger an error.',
-  },
-  {
-    question: 'What should I know about copyright and fair use?',
-    answer: 'Please only download content you own, have created, or have explicit permission from the rights holder to save for offline personal viewing.',
   },
 ];
 

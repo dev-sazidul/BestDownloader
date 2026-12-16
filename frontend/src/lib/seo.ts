@@ -51,6 +51,31 @@ const staticPageMetadata: Record<string, PageMetadata> = {
     description: 'Expert guides, video optimization strategies, cross-platform media archiving, and creator workflows for high-quality video production.',
     robots: 'index,follow',
   },
+  '/reelfetch-vs-snapsave': {
+    title: 'ReelFetch vs SnapSave: Which Free Video Downloader Is Better? | ReelFetch',
+    description: 'Compare ReelFetch and SnapSave side by side on price, supported platforms (Facebook, YouTube, TikTok, Instagram), video quality, watermarks, and privacy.',
+    robots: 'index,follow',
+  },
+  '/reelfetch-vs-ssstik': {
+    title: 'ReelFetch vs SSSTik: TikTok Downloader Comparison | ReelFetch',
+    description: 'Compare ReelFetch and SSSTik side by side for TikTok downloads, multi-platform support (TikTok, Facebook, YouTube), video quality, watermarks, and privacy.',
+    robots: 'index,follow',
+  },
+  '/reelfetch-vs-savefrom': {
+    title: 'ReelFetch vs SaveFrom: Free Video Downloader Comparison | ReelFetch',
+    description: 'Compare ReelFetch and SaveFrom side by side on price, supported platforms (Facebook, YouTube, TikTok, Instagram), browser extensions, quality, and privacy.',
+    robots: 'index,follow',
+  },
+  '/best-free-video-downloader-online': {
+    title: 'Best Free Video Downloader Online (No Account) | ReelFetch',
+    description: 'Honest shortlist of free online video downloaders with no account required, comparing ReelFetch, SnapSave, SSSTik, SaveFrom, and 4K Video Downloader.',
+    robots: 'index,follow',
+  },
+  '/reelfetch-in-numbers': {
+    title: 'ReelFetch in Numbers: Free Video Downloader Facts | ReelFetch',
+    description: 'Verified facts about ReelFetch by FutureSolutionAI: pricing, supported platforms (Facebook, YouTube, TikTok), quality policy, file limits, privacy, and official directory listings.',
+    robots: 'index,follow',
+  },
 };
 
 export function getPageMetadata(pathname: string): PageMetadata {
@@ -62,7 +87,7 @@ export function getPageMetadata(pathname: string): PageMetadata {
       return { title: 'Blog Post Not Found — ReelFetch', description: 'This ReelFetch blog article could not be found.', robots: 'noindex,follow' };
     }
     return {
-      title: `${post.title} — ReelFetch`,
+      title: post.seoTitle || `${post.title} — ReelFetch`,
       description: post.metaDescription || post.excerpt,
       robots: 'index,follow',
     };
@@ -99,7 +124,12 @@ export function siteOrigin() {
   if (configuredSiteUrl) {
     try {
       const url = new URL(configuredSiteUrl);
-      if (url.protocol === 'https:' || url.protocol === 'http:') return url.origin;
+      if (url.protocol === 'https:' || url.protocol === 'http:') {
+        if (url.hostname.toLowerCase() === 'www.bestdownloader.site') {
+          return 'https://bestdownloader.site';
+        }
+        return url.origin;
+      }
     } catch {
       /* Use the public site when the env value is not a valid origin. */
     }

@@ -37,7 +37,7 @@ export function AboutPage() {
       <div className="rf-container rf-prose">
         <h2>What ReelFetch Does</h2>
         <p>
-          Paste a public link from <Link href="/platform/facebook">Facebook</Link>, <Link href="/platform/youtube">YouTube</Link>, or <Link href="/platform/tiktok">TikTok</Link> to view the actual qualities returned by that source. Platforms that currently restrict unauthenticated server lookups (<Link href="/platform/instagram">Instagram</Link>, <Link href="/platform/x">X</Link>, <Link href="/platform/reddit">Reddit</Link>, and <Link href="/platform/pinterest">Pinterest</Link>) are transparently marked as Coming Soon.
+          ReelFetch is a free online video downloader for public <Link href="/platform/facebook">Facebook</Link>, <Link href="/platform/youtube">YouTube</Link>, and <Link href="/platform/tiktok">TikTok</Link> videos. Paste a public link to view the actual qualities returned by that source and download without creating an account. Platforms that currently restrict unauthenticated server lookups (<Link href="/platform/instagram">Instagram</Link>, <Link href="/platform/x">X</Link>, <Link href="/platform/reddit">Reddit</Link>, and <Link href="/platform/pinterest">Pinterest</Link>) are transparently marked as Coming Soon.
         </p>
 
         <div className="rf-about-fsi-callout">
@@ -47,12 +47,20 @@ export function AboutPage() {
           </div>
           <h2 style={{ marginTop: 0 }}>Built by FutureSolutionAI</h2>
           <p>
-            ReelFetch is developed and maintained by{' '}
+            ReelFetch is a product of{' '}
             <a href="https://futuresolutionai.com" target="_blank" rel="noopener noreferrer" style={{ fontWeight: 600, color: 'hsl(var(--rf-accent))', textDecoration: 'underline' }}>
               FutureSolutionAI
             </a>
-            {' '}for fast, browser-based personal offline viewing on{' '}
-            <strong>bestdownloader.site</strong>.
+            , founded in 2026 and based in Dhaka, Bangladesh, operating at <strong>bestdownloader.site</strong>.
+          </p>
+          <p>
+            <strong>Founder:</strong> Md. Sazidul islam
+            <br />
+            <strong>Contact:</strong>{' '}
+            <a href="mailto:support@reelfetch.com" style={{ fontWeight: 600, color: 'hsl(var(--rf-accent))', textDecoration: 'underline' }}>
+              support@reelfetch.com
+            </a>{' '}
+            (or visit our <Link href="/contact" style={{ fontWeight: 600, color: 'hsl(var(--rf-accent))', textDecoration: 'underline' }}>Contact page</Link>).
           </p>
         </div>
 
@@ -248,6 +256,9 @@ export function FaqPage() {
         current="FAQ"
       />
       <div className="rf-container" style={{ padding: '8px 0 80px' }}>
+        <p style={{ margin: '0 0 24px', maxWidth: 760, fontSize: 15, lineHeight: 1.65, color: 'hsl(216 14% 34%)' }}>
+          ReelFetch is a free online video downloader for public Facebook, YouTube, and TikTok videos. No account is required, quality depends on what the source returns, and private or login-only videos cannot be downloaded. Instagram, X, Pinterest, and Reddit are Coming Soon.
+        </p>
         <FaqAccordion items={[...homeFaq, ...moreFaq]} idPrefix="faq" />
         <nav className="rf-related" aria-label="Platform guides" style={{ marginTop: 28 }}>
           <Link href="/platform/facebook">Facebook</Link>

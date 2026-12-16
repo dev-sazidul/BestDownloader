@@ -4,14 +4,37 @@ import { homeFaq, moreFaq } from '@/content/site';
 import { getPlatformById, platformRegistry } from '@/data/platforms';
 import { absoluteUrl, siteOrigin } from '@/lib/seo';
 
-export const PARENT_ORGANIZATION = {
-  '@type': 'Organization',
-  '@id': 'https://futuresolutionai.com/#organization',
-  name: 'FutureSolutionAI',
-  url: 'https://futuresolutionai.com',
-  logo: 'https://futuresolutionai.com/logo.png',
-  description: 'Custom Web, SaaS & AI Solutions for modern creators, businesses, and digital ecosystems.',
-};
+const ORGANIZATION_SAME_AS = [
+  'https://www.saashub.com/bestdownloader-site-alternatives',
+  'https://www.producthunt.com/products/reelfetch',
+  'https://www.crunchbase.com/organization/reelfetch',
+  'https://www.indiehackers.com/product/reelfetch',
+  'https://www.directree.io/tool/reelfetch',
+  'https://peerlist.io/futuregenai0/project/reelfetch',
+] as const;
+
+export function buildOrganizationNode(origin = siteOrigin()) {
+  return {
+    '@type': 'Organization',
+    '@id': `${origin}/#organization`,
+    name: 'FutureSolutionAI',
+    url: `${origin}/`,
+    logo: `${origin}/icons/icon-512.png`,
+    foundingDate: '2026',
+    founder: {
+      '@type': 'Person',
+      name: 'Md. Sazidul islam',
+    },
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Dhaka',
+      addressCountry: 'BD',
+    },
+    sameAs: [...ORGANIZATION_SAME_AS],
+  };
+}
+
+export const PARENT_ORGANIZATION = buildOrganizationNode(DEFAULT_SITE_URL);
 
 export function getBlogPostJsonLd(post: BlogPost) {
   const postUrl = `${DEFAULT_SITE_URL}/blog/${post.slug}`;
@@ -32,11 +55,16 @@ export function getBlogPostJsonLd(post: BlogPost) {
       '@type': 'WebPage',
       '@id': postUrl,
     },
-    author: {
-      '@type': 'Organization',
-      name: 'FutureSolutionAI Editorial Team',
-      url: 'https://futuresolutionai.com',
-    },
+    author: post.authorName
+      ? [
+          { '@type': 'Organization', name: 'FutureSolutionAI', url: `${DEFAULT_SITE_URL}/` },
+          { '@type': 'Person', name: post.authorName },
+        ]
+      : {
+          '@type': 'Organization',
+          name: 'FutureSolutionAI Editorial Team',
+          url: 'https://futuresolutionai.com',
+        },
     publisher: PARENT_ORGANIZATION,
     keywords: post.tags.join(', '),
     articleSection: post.category,
@@ -84,26 +112,19 @@ function faqPage(items: { question: string; answer: string }[]) {
 
 export function siteGraph() {
   const origin = siteOrigin();
+  const org = buildOrganizationNode(origin);
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'Organization',
-        '@id': `${origin}/#organization`,
-        name: 'ReelFetch',
-        url: origin,
-        email: 'support@reelfetch.com',
-        parentOrganization: { '@id': PARENT_ORGANIZATION['@id'] },
-      },
+      org,
       {
         '@type': 'WebSite',
         '@id': `${origin}/#website`,
         name: 'ReelFetch',
-        url: origin,
+        url: `${origin}/`,
         description: 'Web tool for checking public video links and downloading available qualities.',
         publisher: { '@id': `${origin}/#organization` },
       },
-      PARENT_ORGANIZATION,
     ],
   };
 }
@@ -114,19 +135,23 @@ export function homeGraph() {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'SoftwareApplication',
+        '@type': 'WebApplication',
         '@id': `${origin}/#webapp`,
         name: 'ReelFetch',
+        url: `${origin}/`,
         applicationCategory: 'MultimediaApplication',
-        operatingSystem: 'Web',
-        url: absoluteUrl('/'),
-        description: 'Checks a public video link from supported platforms and lists available download qualities.',
+        operatingSystem: 'Any (web browser)',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description: 'Free online video downloader for public Facebook, YouTube, and TikTok videos and Shorts/Reels. No account required. Instagram, X, Pinterest, and Reddit are Coming Soon.',
         publisher: { '@id': `${origin}/#organization` },
       },
       faqPage(homeFaq),
     ],
   };
+}
+
+export function getFaqOnlyJsonLd(items: { question: string; answer: string }[]) {
+  return { '@context': 'https://schema.org', ...faqPage(items) };
 }
 
 export function breadcrumbGraph(crumbs: readonly Crumb[]) {
@@ -137,16 +162,40 @@ export function faqGraph(crumbs: readonly Crumb[], items: { question: string; an
   return { '@context': 'https://schema.org', '@graph': [crumbList(crumbs), faqPage(items)] };
 }
 
+const howToTitleByPlatform: Record<string, string> = {
+  facebook: 'How to download a public Facebook video or Reel with ReelFetch',
+  youtube: 'How to download a public YouTube video or Short with ReelFetch',
+  tiktok: 'How to download a public TikTok video with ReelFetch',
+};
+
+const howToStepNames = ['Copy the link', 'Paste into ReelFetch', 'Choose quality and download'] as const;
+
 export function platformGraph(slug: string) {
   const platform = getPlatformById(slug);
   if (!platform) return null;
-  return faqGraph(
-    [
+  const graph: Record<string, unknown>[] = [
+    crumbList([
       { name: 'Home', path: '/' },
       { name: platform.name, path: `/platform/${platform.id}` },
-    ],
-    platform.faqs,
-  );
+    ]),
+    faqPage(platform.faqs),
+  ];
+
+  if (platform.status === 'Available' && platform.steps.length > 0) {
+    graph.push({
+      '@type': 'HowTo',
+      name: howToTitleByPlatform[platform.id] ?? `How to download a public ${platform.name} video with ReelFetch`,
+      totalTime: 'PT1M',
+      step: platform.steps.map((text, index) => ({
+        '@type': 'HowToStep',
+        position: index + 1,
+        name: howToStepNames[index] ?? `Step ${index + 1}`,
+        text,
+      })),
+    });
+  }
+
+  return { '@context': 'https://schema.org', '@graph': graph };
 }
 
 export const infoCrumbs = {

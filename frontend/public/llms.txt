@@ -1,0 +1,23 @@
+# ReelFetch
+> ReelFetch is a free online video downloader by FutureSolutionAI. Paste a public Facebook, YouTube, or TikTok link and download the video in a quality the source provides. No account required. Instagram, X, Pinterest, and Reddit are Coming Soon. Private or login-only videos cannot be downloaded.
+
+## Tools
+- Facebook Video Downloader: https://bestdownloader.site/platform/facebook
+- YouTube Video Downloader: https://bestdownloader.site/platform/youtube
+- TikTok Video Downloader: https://bestdownloader.site/platform/tiktok
+
+## Key pages
+- Homepage: https://bestdownloader.site/
+- FAQ: https://bestdownloader.site/faq
+- Blog: https://bestdownloader.site/blog
+- About: https://bestdownloader.site/about
+- Contact: https://bestdownloader.site/contact
+
+## Facts
+- Price: Free
+- Account required: No
+- Available platforms: Facebook, YouTube, TikTok
+- Coming soon: Instagram, X, Pinterest, Reddit
+- Quality: only qualities the source platform returns
+- Company: FutureSolutionAI, Dhaka, Bangladesh, founded 2026
+- Founder: Md. Sazidul islam
