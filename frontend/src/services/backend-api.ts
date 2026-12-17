@@ -4,6 +4,7 @@ type ApiFailure = { code?: string; message?: string; detail?: string; title?: st
 
 type LookupResponse = {
   lookupId?: string;
+  platform?: string;
   title?: string;
   description?: string;
   thumbnailUrl?: string;
@@ -41,6 +42,7 @@ export function createBackendVideoProvider(baseUrl: string): AuthorizedVideoProv
         throw new VideoLookupError('The server response did not include video details.', { status: response.status, code: 'INVALID_RESPONSE' });
       }
       return {
+        platform: lookup.platform,
         title: lookup.title,
         description: lookup.description,
         thumbnailUrl: lookup.thumbnailUrl,

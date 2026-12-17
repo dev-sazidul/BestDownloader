@@ -1,9 +1,16 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import Script from 'next/script';
+import {
+  applyConsentState,
+  CONSENT_STORAGE_KEY,
+  parseStoredConsent,
+  serializeStoredConsent,
+  type ConsentChoice,
+  type StoredConsentValue,
+} from '@/lib/analytics';
 
-export type ConsentChoice = 'accepted' | 'rejected' | null;
+export type { ConsentChoice };
 
 type CookieConsentContextValue = {
   choice: ConsentChoice;
@@ -11,9 +18,9 @@ type CookieConsentContextValue = {
   acceptAll: () => void;
   rejectNonEssential: () => void;
   openSettings: () => void;
+  closeSettings: () => void;
 };
 
-const STORAGE_KEY = 'rf-cookie-consent';
 const CookieConsentContext = createContext<CookieConsentContextValue | null>(null);
 
 export function CookieConsentProvider({ children }: { children: ReactNode }) {
@@ -22,61 +29,66 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === 'accepted' || saved === 'rejected') {
-        setChoice(saved);
+      const raw = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+      const parsed = parseStoredConsent(raw);
+      if (parsed) {
+        if (raw === 'accepted' || raw === 'rejected') {
+          window.localStorage.setItem(CONSENT_STORAGE_KEY, serializeStoredConsent(parsed.choice));
+        }
+        setChoice(parsed.choice);
         setBannerOpen(false);
+        applyConsentState(parsed.choice);
       } else {
+        setChoice(null);
         setBannerOpen(true);
+        applyConsentState(null);
       }
     } catch {
+      setChoice(null);
       setBannerOpen(true);
+      applyConsentState(null);
     }
   }, []);
 
-  const persist = useCallback((next: 'accepted' | 'rejected') => {
+  const persist = useCallback((next: StoredConsentValue) => {
     setChoice(next);
     setBannerOpen(false);
     try {
-      window.localStorage.setItem(STORAGE_KEY, next);
+      window.localStorage.setItem(CONSENT_STORAGE_KEY, serializeStoredConsent(next));
     } catch {
       /* Storage unavailable */
     }
+    applyConsentState(next);
   }, []);
 
   const acceptAll = useCallback(() => persist('accepted'), [persist]);
   const rejectNonEssential = useCallback(() => persist('rejected'), [persist]);
   const openSettings = useCallback(() => setBannerOpen(true), []);
+  const closeSettings = useCallback(() => {
+    if (choice !== null) setBannerOpen(false);
+  }, [choice]);
 
   return (
-    <CookieConsentContext.Provider value={{ choice, bannerOpen, acceptAll, rejectNonEssential, openSettings }}>
+    <CookieConsentContext.Provider value={{ choice, bannerOpen, acceptAll, rejectNonEssential, openSettings, closeSettings }}>
       {children}
-      {choice === 'accepted' && (
-        <>
-          <Script src="https://www.googletagmanager.com/gtag/js?id=G-V30LSQ672C" strategy="afterInteractive" />
-          <Script id="google-analytics-init" strategy="afterInteractive">
-            {`window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-V30LSQ672C');`}
-          </Script>
-          <Script id="microsoft-clarity" strategy="afterInteractive">
-            {`(function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "zbyj1kutx9");`}
-          </Script>
-        </>
-      )}
       {bannerOpen && (
         <aside className="rf-cookie-banner" role="dialog" aria-label="Cookie preferences" data-testid="cookie-consent-banner">
           <div className="rf-cookie-content">
             <div>
               <strong>Cookie &amp; Privacy Preferences</strong>
               <p>
-                ReelFetch uses essential browser storage for site preferences and, with your consent, loads analytics (Google Analytics &amp; Microsoft Clarity) to improve reliability. Advertising scripts are governed by our{' '}
+                ReelFetch uses essential browser storage for site preferences and, only with your consent, loads analytics (Google Analytics &amp; Microsoft Clarity) and personalized ads. Learn more in our{' '}
                 <a href="/privacy">Privacy Policy</a>.
+                {choice !== null && (
+                  <>
+                    {' '}
+                    Current preference:{' '}
+                    <span style={{ fontWeight: 600 }}>
+                      {choice === 'accepted' ? 'Accepted' : 'Rejected'}
+                    </span>
+                    .
+                  </>
+                )}
               </p>
             </div>
             <div className="rf-cookie-actions">
@@ -86,6 +98,11 @@ gtag('config', 'G-V30LSQ672C');`}
               <button type="button" className="rf-button rf-button-primary" onClick={acceptAll} data-testid="button-cookie-accept">
                 Accept All
               </button>
+              {choice !== null && (
+                <button type="button" className="rf-button rf-button-secondary" onClick={closeSettings} data-testid="button-cookie-close">
+                  Close
+                </button>
+              )}
             </div>
           </div>
         </aside>

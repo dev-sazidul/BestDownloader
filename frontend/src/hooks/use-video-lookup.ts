@@ -116,7 +116,7 @@ export function useVideoLookup() {
     try {
       const next = await connected.lookup(submittedUrl);
       setProvider(connected);
-      setResult(next);
+      setResult({ ...next, platform: next.platform || detection.platform.id });
       const hasDownload = next.qualities.some((item) => item.available);
       await reportLookup({
         outcome: hasDownload ? 'lookup-ok' : 'lookup-empty',

@@ -15,6 +15,7 @@ export type DownloadProgress = {
 };
 
 export type AuthorizedVideoResult = {
+  platform?: string;
   title?: string;
   description?: string;
   durationSeconds?: number;
