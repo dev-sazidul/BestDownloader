@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CircleAlert, Clock3, Download } from 'lucide-react';
+import { useCookieConsent } from '@/components/cookie-consent';
 import { DownloadStatus, type Notice } from '@/components/download-status';
 import { QualitySelector } from '@/components/quality-selector';
+import { trackDownloadSuccess } from '@/lib/analytics';
 import type { AuthorizedVideoProvider, AuthorizedVideoResult, VideoQualityOption } from '@/services/platform-integrations';
 
 function formatDuration(seconds?: number) {
@@ -32,6 +34,10 @@ export function VideoResultCard({
   result: AuthorizedVideoResult;
   provider: AuthorizedVideoProvider;
 }) {
+  const { choice } = useCookieConsent();
+  const choiceRef = useRef(choice);
+  choiceRef.current = choice;
+  const inFlightRef = useRef(false);
   const availableQualities = result.qualities.filter((quality) => quality.available);
   const [selectedQualityId, setSelectedQualityId] = useState(availableQualities[0]?.id ?? '');
   const [downloadNotice, setDownloadNotice] = useState<Notice>({ kind: 'idle', text: '' });
@@ -47,6 +53,7 @@ export function VideoResultCard({
   }, [result]);
 
   const startDownload = async (quality: VideoQualityOption) => {
+    if (inFlightRef.current) return;
     if (!quality.available) {
       setDownloadNotice({ kind: 'warning', text: 'That quality is not available for this video. Choose one of the available options.' });
       return;
@@ -55,6 +62,7 @@ export function VideoResultCard({
       setDownloadNotice({ kind: 'warning', text: 'A download action is not configured for this source yet.' });
       return;
     }
+    inFlightRef.current = true;
     setIsDownloading(true);
     setProgress(null);
     setDownloadNotice({ kind: 'loading', text: 'Starting the download…' });
@@ -64,10 +72,15 @@ export function VideoResultCard({
         setDownloadNotice({ kind: 'loading', text: 'Starting download in your browser…' });
       });
       setDownloadNotice({ kind: 'success', text: 'Your browser has started downloading the file. Check your Downloads folder or browser download bar.' });
+      trackDownloadSuccess({
+        platform: result.platform ?? result.sourceLabel,
+        consentChoice: choiceRef.current,
+      });
     } catch (error) {
       const text = error instanceof Error ? error.message : 'The download could not be started. Please try again in a moment.';
       setDownloadNotice({ kind: 'error', text });
     } finally {
+      inFlightRef.current = false;
       setIsDownloading(false);
     }
   };

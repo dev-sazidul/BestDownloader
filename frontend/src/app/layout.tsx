@@ -51,6 +51,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={inter.className} style={brandColors}>
       <head>
+        <script
+          id="rf-consent-default"
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var raw=localStorage.getItem('rf-cookie-consent');var granted=raw==='accepted';if(!granted&&raw&&raw.charAt(0)==='{'){var p=JSON.parse(raw);granted=!!(p&&p.version===1&&p.choice==='accepted');}window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};window.gtag('consent','default',{ad_storage:granted?'granted':'denied',ad_user_data:granted?'granted':'denied',ad_personalization:granted?'granted':'denied',analytics_storage:granted?'granted':'denied',wait_for_update:500});window['ga-disable-G-V30LSQ672C']=!granted;window.adsbygoogle=window.adsbygoogle||[];window.adsbygoogle.requestNonPersonalizedAds=granted?0:1;}catch(e){window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};window.gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});window['ga-disable-G-V30LSQ672C']=true;window.adsbygoogle=window.adsbygoogle||[];window.adsbygoogle.requestNonPersonalizedAds=1;}})();`,
+          }}
+        />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         {appleSplash.map((splash) => (
           <link key={`${splash.href}-${splash.media}`} rel="apple-touch-startup-image" href={splash.href} media={splash.media} />

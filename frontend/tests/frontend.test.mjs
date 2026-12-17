@@ -662,3 +662,134 @@ test('www.bestdownloader.site 301 redirect is configured and zero www URLs exist
     );
   }
 });
+
+
+test('consent versioned storage, pre-consent defaults, revocation, and gated GA4 download tracking work accurately', async () => {
+  const analytics = await import('../src/lib/analytics.ts');
+
+  // 1. Versioned storage parsing & serialization
+  assert.equal(analytics.parseStoredConsent(null), null);
+  assert.equal(analytics.parseStoredConsent(''), null);
+  assert.equal(analytics.parseStoredConsent('invalid-json'), null);
+  assert.equal(analytics.parseStoredConsent(JSON.stringify({ version: 99, choice: 'accepted' })), null);
+
+  const serializedAccepted = analytics.serializeStoredConsent('accepted');
+  const parsedAccepted = analytics.parseStoredConsent(serializedAccepted);
+  assert.equal(parsedAccepted?.version, analytics.CONSENT_VERSION);
+  assert.equal(parsedAccepted?.choice, 'accepted');
+  assert.ok(parsedAccepted?.updatedAt);
+
+  const legacyRejected = analytics.parseStoredConsent('rejected');
+  assert.equal(legacyRejected?.version, analytics.CONSENT_VERSION);
+  assert.equal(legacyRejected?.choice, 'rejected');
+
+  // 2. Mock browser environment for consent lifecycle
+  const appendedScripts = [];
+  const cookieWrites = [];
+  let cookieJar = '_ga=GA1.1.123; _ga_V30LSQ672C=GS1.1.456; _clck=abc; _clsk=def; unrelated=keep';
+  const mockDoc = {
+    title: 'ReelFetch Test',
+    get cookie() {
+      return cookieJar;
+    },
+    set cookie(val) {
+      cookieWrites.push(val);
+    },
+    head: {
+      appendChild(el) {
+        appendedScripts.push(el);
+        return el;
+      },
+    },
+    createElement(tag) {
+      return { tagName: tag.toUpperCase(), async: false, src: '', dataset: {} };
+    },
+    querySelector(selector) {
+      const m = selector.match(/data-rf-consent-script="([^"]+)"/);
+      if (!m) return null;
+      return appendedScripts.find((s) => s.dataset.rfConsentScript === m[1]) || null;
+    },
+  };
+  const mockWin = {
+    location: {
+      href: 'https://bestdownloader.site/',
+      pathname: '/',
+      search: '',
+      hostname: 'bestdownloader.site',
+    },
+  };
+
+  // Before choice (null): GA/Clarity must NOT load; ad personalization denied
+  analytics.applyConsentState(null, mockWin, mockDoc);
+  assert.equal(mockWin[`ga-disable-${analytics.GA_MEASUREMENT_ID}`], true);
+  assert.equal(mockWin.adsbygoogle.requestNonPersonalizedAds, 1);
+  assert.equal(appendedScripts.length, 0, 'No analytics scripts may load before consent');
+  assert.equal(analytics.trackDownloadSuccess({ platform: 'facebook', consentChoice: null, win: mockWin }), false);
+
+  // Reject: stays off, no GA/Clarity scripts loaded
+  analytics.applyConsentState('rejected', mockWin, mockDoc);
+  assert.equal(mockWin[`ga-disable-${analytics.GA_MEASUREMENT_ID}`], true);
+  assert.equal(mockWin.adsbygoogle.requestNonPersonalizedAds, 1);
+  assert.equal(appendedScripts.length, 0, 'No analytics scripts may load after Reject');
+  assert.equal(analytics.trackDownloadSuccess({ platform: 'youtube', consentChoice: 'rejected', win: mockWin }), false);
+
+  // Accept All: GA4 + Clarity load ONCE, consent granted, download event works
+  analytics.applyConsentState('accepted', mockWin, mockDoc);
+  assert.equal(mockWin[`ga-disable-${analytics.GA_MEASUREMENT_ID}`], false);
+  assert.equal(mockWin.adsbygoogle.requestNonPersonalizedAds, 0);
+  assert.equal(appendedScripts.length, 2, 'Expected exactly GA4 and Clarity scripts after Accept All');
+  assert.ok(appendedScripts.some((s) => s.src === 'https://www.googletagmanager.com/gtag/js?id=G-V30LSQ672C'));
+  assert.ok(appendedScripts.some((s) => s.src === 'https://www.clarity.ms/tag/zbyj1kutx9'));
+
+  const dlEntries = () => mockWin.dataLayer.map((args) => Array.from(args));
+  const configCalls = dlEntries().filter((e) => e[0] === 'config' && e[1] === 'G-V30LSQ672C');
+  assert.equal(configCalls.length, 1, 'Expected GA4 config/page_view exactly once on Accept All');
+
+  // Track successful download for each active platform
+  assert.equal(analytics.trackDownloadSuccess({ platform: 'facebook', consentChoice: 'accepted', win: mockWin }), true);
+  assert.equal(analytics.trackDownloadSuccess({ platform: 'YouTube (yt-dlp)', consentChoice: 'accepted', win: mockWin }), true);
+  assert.equal(analytics.trackDownloadSuccess({ platform: 'tiktok', consentChoice: 'accepted', win: mockWin }), true);
+  assert.equal(analytics.trackDownloadSuccess({ platform: 'instagram', consentChoice: 'accepted', win: mockWin }), false);
+
+  const downloadEvents = dlEntries().filter((e) => e[0] === 'event' && e[1] === 'download');
+  assert.deepEqual(
+    downloadEvents.map((e) => e[2]),
+    [{ platform: 'facebook' }, { platform: 'youtube' }, { platform: 'tiktok' }],
+  );
+
+  // Switch back to Reject via Cookie Settings: immediately disables GA/Clarity and clears cookies
+  cookieWrites.length = 0;
+  analytics.applyConsentState('rejected', mockWin, mockDoc);
+  assert.equal(mockWin[`ga-disable-${analytics.GA_MEASUREMENT_ID}`], true);
+  assert.equal(mockWin.adsbygoogle.requestNonPersonalizedAds, 1);
+  assert.ok(cookieWrites.some((c) => c.startsWith('_ga=;')), 'Expected _ga cookie to be cleared on Reject');
+  assert.ok(cookieWrites.some((c) => c.startsWith('_clck=;')), 'Expected _clck cookie to be cleared on Reject');
+  assert.ok(!cookieWrites.some((c) => c.startsWith('unrelated=;')), 'Unrelated cookies must not be cleared');
+  assert.equal(analytics.trackDownloadSuccess({ platform: 'facebook', consentChoice: 'rejected', win: mockWin }), false);
+
+  // 3. Built HTML verification across /, /platform/facebook, and a blog page
+  const pagesToCheck = [
+    '.next/server/app/index.html',
+    '.next/server/app/platform/facebook.html',
+    '.next/server/app/blog/how-to-download-facebook-reels-video-free.html',
+  ];
+  for (const rel of pagesToCheck) {
+    const html = fs.readFileSync(path.join(root, rel), 'utf8');
+    const headEndIdx = html.indexOf('</head>');
+    const consentIdx = html.indexOf('id="rf-consent-default"');
+    const adsenseIdx = html.indexOf('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js');
+    assert.ok(consentIdx > -1 && consentIdx < headEndIdx, `Missing pre-consent default script in <head> on ${rel}`);
+    assert.ok(adsenseIdx > -1 && adsenseIdx < headEndIdx, `Missing AdSense script in <head> on ${rel}`);
+    assert.ok(html.includes("analytics_storage:'denied'") && html.includes('requestNonPersonalizedAds'), `Pre-consent default script missing denied defaults on ${rel}`);
+    assert.ok(!html.includes('https://www.googletagmanager.com/gtag/js'), `GA4 must not be statically injected before consent on ${rel}`);
+    assert.ok(!html.includes('https://www.clarity.ms/tag/'), `Clarity must not be statically injected before consent on ${rel}`);
+  }
+
+  // 4. Verify VideoResultCard only fires trackDownloadSuccess after provider.download resolves
+  const cardSource = fs.readFileSync(path.join(root, 'src/components/video-result-card.tsx'), 'utf8');
+  assert.ok(cardSource.includes('trackDownloadSuccess('), 'VideoResultCard must call trackDownloadSuccess');
+  const downloadAwaitIdx = cardSource.indexOf('await provider.download?.(');
+  const trackCallIdx = cardSource.indexOf('trackDownloadSuccess(');
+  const catchIdx = cardSource.indexOf('} catch (error) {');
+  assert.ok(downloadAwaitIdx > -1 && trackCallIdx > downloadAwaitIdx && trackCallIdx < catchIdx, 'trackDownloadSuccess must run only after await provider.download succeeds');
+});
