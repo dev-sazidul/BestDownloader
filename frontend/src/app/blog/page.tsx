@@ -11,7 +11,7 @@ export default function BlogIndexPage() {
       <section className="rf-page-hero">
         <div className="rf-container">
           <span className="rf-eyebrow">Creator Guides &amp; Insights</span>
-          <h1>Video Production &amp; Creator Workflows</h1>
+          <h1>Video Downloader Guides</h1>
           <p>
             Practical guides on saving public videos, understanding video quality and codecs, and respecting copyright—written and maintained by the ReelFetch team.
           </p>
