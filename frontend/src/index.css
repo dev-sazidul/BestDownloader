@@ -1661,4 +1661,111 @@
   }
 }
 
+/* Platform Device Notes & Blog Cover / Author Bio Polish */
+.rf-platform-device-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0 24px;
+}
+.rf-platform-device-card {
+  padding: 16px;
+  background: white;
+  border: 1px solid hsl(216 24% 88%);
+  border-radius: 13px;
+}
+.rf-platform-device-card h3 {
+  font: 700 15px var(--app-font-serif);
+  color: hsl(var(--rf-navy));
+  margin: 0 0 8px;
+}
+.rf-platform-device-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: hsl(216 13% 40%);
+}
+.rf-blog-card-thumb {
+  display: block;
+  margin: -28px -28px 18px;
+  overflow: hidden;
+  border-radius: 17px 17px 0 0;
+  border-bottom: 1px solid hsl(216 24% 90%);
+  background: hsl(220 42% 16%);
+}
+.rf-blog-card-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+}
+.rf-blog-card-author {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: hsl(216 14% 42%);
+  margin-bottom: 14px;
+}
+.rf-blog-card-author strong {
+  color: hsl(var(--rf-navy));
+  font-weight: 600;
+}
+.rf-article-hero-figure {
+  margin: 0 0 28px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid hsl(216 24% 88%);
+  background: hsl(220 42% 16%);
+}
+.rf-article-hero-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+}
+.rf-author-bio-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 24px 0 28px;
+  padding: 20px 22px;
+  background: white;
+  border: 1px solid hsl(216 24% 88%);
+  border-radius: 14px;
+}
+.rf-author-bio-badge {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: hsl(var(--rf-navy));
+  color: white;
+  font: 700 14px var(--app-font-serif);
+  letter-spacing: 0.04em;
+}
+.rf-author-bio-body h3 {
+  font: 700 16px var(--app-font-serif);
+  color: hsl(var(--rf-navy));
+  margin: 4px 0 6px;
+}
+.rf-author-bio-body p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: hsl(216 13% 42%);
+}
+@media (max-width: 780px) {
+  .rf-platform-device-grid {
+    grid-template-columns: 1fr;
+  }
+  .rf-author-bio-box {
+    flex-direction: column;
+  }
+}
+
 

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="ReelFetch TikTok Video Download Guide">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#134e4a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1030" cy="115" r="225" fill="#14b8a6" opacity="0.16"/>
+  <circle cx="160" cy="560" r="175" fill="#f43f5e" opacity="0.14"/>
+  <rect x="72" y="64" width="230" height="40" rx="20" fill="#ffffff" fill-opacity="0.14"/>
+  <text x="187" y="90" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700" fill="#ccfbf1" text-anchor="middle" letter-spacing="1.2">REELFETCH GUIDE</text>
+  <text x="72" y="215" font-family="Georgia, serif" font-size="56" font-weight="700" fill="#ffffff">TikTok Clips</text>
+  <text x="72" y="282" font-family="Georgia, serif" font-size="56" font-weight="700" fill="#99f6e4">&amp; Direct MP4 Streams</text>
+  <text x="72" y="346" font-family="system-ui, -apple-system, sans-serif" font-size="24" fill="#d1fae5">Mobile share links, watermark behavior, and vertical video quality</text>
+  <g transform="translate(72,410)">
+    <rect width="195" height="48" rx="10" fill="#ffffff" fill-opacity="0.12" stroke="#5eead4" stroke-opacity="0.45"/>
+    <text x="97" y="30" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#ffffff" text-anchor="middle">tiktok.com/@user</text>
+    <rect x="213" width="185" height="48" rx="10" fill="#ffffff" fill-opacity="0.12" stroke="#5eead4" stroke-opacity="0.45"/>
+    <text x="305" y="30" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#ffffff" text-anchor="middle">vm.tiktok.com</text>
+    <rect x="416" width="175" height="48" rx="10" fill="#ffffff" fill-opacity="0.12" stroke="#5eead4" stroke-opacity="0.45"/>
+    <text x="503" y="30" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#ffffff" text-anchor="middle">9:16 MP4</text>
+  </g>
+  <g transform="translate(865,155)">
+    <rect width="220" height="340" rx="34" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.24" stroke-width="2"/>
+    <circle cx="110" cy="145" r="50" fill="#0d9488"/>
+    <polygon points="98,124 98,166 135,145" fill="#ffffff"/>
+    <rect x="40" y="232" width="140" height="14" rx="7" fill="#ffffff" fill-opacity="0.45"/>
+    <rect x="60" y="260" width="100" height="12" rx="6" fill="#ffffff" fill-opacity="0.28"/>
+  </g>
+  <text x="72" y="566" font-family="system-ui, sans-serif" font-size="18" fill="#a7f3d0">bestdownloader.site · Public videos only · No account required</text>
+</svg>

@@ -5,7 +5,7 @@ export const CONSENT_VERSION = 1;
 
 export type ConsentChoice = 'accepted' | 'rejected' | null;
 export type StoredConsentValue = 'accepted' | 'rejected';
-export type TrackablePlatform = 'facebook' | 'youtube' | 'tiktok';
+export type TrackablePlatform = 'facebook' | 'youtube' | 'tiktok' | 'instagram' | 'x' | 'pinterest';
 
 export interface StoredConsent {
   version: number;
@@ -74,6 +74,9 @@ export function normalizeTrackablePlatform(value?: string | null): TrackablePlat
   if (lower === 'facebook' || lower.startsWith('facebook')) return 'facebook';
   if (lower === 'youtube' || lower.startsWith('youtube')) return 'youtube';
   if (lower === 'tiktok' || lower.startsWith('tiktok')) return 'tiktok';
+  if (lower === 'instagram' || lower.startsWith('instagram')) return 'instagram';
+  if (lower === 'x' || lower.startsWith('x ') || lower.startsWith('x(') || lower === 'twitter' || lower.startsWith('twitter')) return 'x';
+  if (lower === 'pinterest' || lower.startsWith('pinterest')) return 'pinterest';
   return null;
 }
 

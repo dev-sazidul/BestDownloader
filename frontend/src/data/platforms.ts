@@ -35,6 +35,12 @@ type PlatformConfig = {
   headline: string;
   intro: string;
   directAnswer?: string;
+  lastTested?: string;
+  supportedFormats?: { label: string; example: string; notes: string }[];
+  qualityBehavior?: string;
+  commonErrors?: { error: string; fix: string }[];
+  deviceNotes?: { device: string; guidance: string }[];
+  limitations?: string[];
   steps: string[];
   note: string;
   troubleshooting: string[];

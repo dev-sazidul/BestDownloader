@@ -8,7 +8,7 @@ import { useCookieConsent } from '@/components/cookie-consent';
 import { AppPromo } from '@/components/pwa/app-promo';
 import { InstallAppButton } from '@/components/pwa/install-app-button';
 import { brand } from '@/config/brand';
-import { FutureSolutionBadge, FooterEcosystem } from '@/components/ecosystem-tools';
+import { FooterEcosystem } from '@/components/ecosystem-tools';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -27,18 +27,18 @@ const footerGroups: { heading: string; links: { href: string; label: string; ext
       { href: '/platform/facebook', label: 'Facebook Downloader' },
       { href: '/platform/youtube', label: 'YouTube Downloader' },
       { href: '/platform/tiktok', label: 'TikTok Downloader' },
+      { href: '/platform/instagram', label: 'Instagram Downloader' },
+      { href: '/platform/x', label: 'X (Twitter) Downloader' },
+      { href: '/platform/pinterest', label: 'Pinterest Downloader' },
       { href: '/blog', label: 'Blog' },
       { href: '/faq', label: 'FAQ' },
       { href: '/about', label: 'About Us' },
     ],
   },
   {
-    heading: 'Compare & Facts',
+    heading: 'Guides & Facts',
     links: [
-      { href: '/best-free-video-downloader-online', label: 'Best Free Downloaders' },
-      { href: '/reelfetch-vs-snapsave', label: 'ReelFetch vs SnapSave' },
-      { href: '/reelfetch-vs-ssstik', label: 'ReelFetch vs SSSTik' },
-      { href: '/reelfetch-vs-savefrom', label: 'ReelFetch vs SaveFrom' },
+      { href: '/best-free-video-downloader-online', label: 'How to Choose a Downloader' },
       { href: '/reelfetch-in-numbers', label: 'ReelFetch in Numbers' },
       { href: '/llms.txt', label: 'llms.txt', externalPlain: true },
     ],
@@ -126,11 +126,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <div className="rf-container">
           <div className="rf-footer-top">
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-                <BrandLink testId="link-footer-brand" />
-                <FutureSolutionBadge />
-              </div>
-              <p className="rf-footer-note">{brand.name} is a high-speed universal video and reel downloader built for fast, clean, personal offline viewing across all modern devices.</p>
+              <BrandLink testId="link-footer-brand" />
+              <p className="rf-footer-note">{brand.name} (bestdownloader.site) is a free browser video downloader for saving public videos you own or have permission to keep.</p>
             </div>
             <nav className="rf-footer-groups" aria-label="Footer">
               {footerGroups.map((group) => (

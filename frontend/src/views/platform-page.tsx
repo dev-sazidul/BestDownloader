@@ -12,17 +12,32 @@ import { NotFoundPage } from '@/views/info-pages';
 const platformGuidesBySlug: Record<string, { href: string; label: string }[]> = {
   facebook: [
     { href: '/blog/how-to-download-facebook-reels-video-free', label: 'Facebook Reels Download Guide' },
-    { href: '/reelfetch-vs-snapsave', label: 'ReelFetch vs SnapSave' },
+    { href: '/best-free-video-downloader-online', label: 'How to Choose a Video Downloader' },
     { href: '/reelfetch-in-numbers', label: 'ReelFetch in Numbers' },
   ],
   youtube: [
-    { href: '/reelfetch-vs-savefrom', label: 'ReelFetch vs SaveFrom' },
-    { href: '/best-free-video-downloader-online', label: 'Best Free Video Downloader Online' },
+    { href: '/blog/how-to-download-youtube-shorts-video-free', label: 'YouTube Shorts Download Guide' },
+    { href: '/best-free-video-downloader-online', label: 'How to Choose a Video Downloader' },
     { href: '/reelfetch-in-numbers', label: 'ReelFetch in Numbers' },
   ],
   tiktok: [
     { href: '/blog/how-to-download-tiktok-video-without-watermark-free', label: 'TikTok Video Download Guide' },
-    { href: '/reelfetch-vs-ssstik', label: 'ReelFetch vs SSSTik' },
+    { href: '/best-free-video-downloader-online', label: 'How to Choose a Video Downloader' },
+    { href: '/reelfetch-in-numbers', label: 'ReelFetch in Numbers' },
+  ],
+  instagram: [
+    { href: '/blog/how-to-download-instagram-reels-video-free', label: 'Instagram Reels Download Guide' },
+    { href: '/best-free-video-downloader-online', label: 'How to Choose a Video Downloader' },
+    { href: '/reelfetch-in-numbers', label: 'ReelFetch in Numbers' },
+  ],
+  x: [
+    { href: '/blog/how-to-download-x-twitter-video-free', label: 'X (Twitter) Video Download Guide' },
+    { href: '/best-free-video-downloader-online', label: 'How to Choose a Video Downloader' },
+    { href: '/reelfetch-in-numbers', label: 'ReelFetch in Numbers' },
+  ],
+  pinterest: [
+    { href: '/blog/how-to-download-pinterest-video-free', label: 'Pinterest Video Download Guide' },
+    { href: '/best-free-video-downloader-online', label: 'How to Choose a Video Downloader' },
     { href: '/reelfetch-in-numbers', label: 'ReelFetch in Numbers' },
   ],
 };
@@ -61,8 +76,13 @@ export default function PlatformPage({ slug }: { slug: string }) {
             <p>
               {isAvailable
                 ? `${platform.name} links can be checked below when the video is public. Only listed qualities can be saved.`
-                : `${platform.name} downloads are currently ${status} due to platform authentication or server access restrictions.`}
+                : `${platform.name} downloads are not supported because ${platform.name} requires account authentication for server requests.`}
             </p>
+            {isAvailable && platform.lastTested && (
+              <p className="rf-result-note" style={{ marginTop: 6 }} data-testid="platform-last-tested">
+                <strong>Last tested:</strong> {platform.lastTested}
+              </p>
+            )}
           </div>
           <PlatformStatusBadge status={status} />
         </div>
@@ -79,14 +99,21 @@ export default function PlatformPage({ slug }: { slug: string }) {
               onSubmit={(event) => void lookup.submit(event)}
             />
             {lookup.result && lookup.provider && <VideoResultCard result={lookup.result} provider={lookup.provider} />}
+            <p className="rf-result-note" style={{ marginTop: 12 }}>
+              <strong>Permission reminder:</strong> Download only your own videos or public content you have explicit permission to save. See our{' '}
+              <Link href="/copyright" style={{ textDecoration: 'underline', color: 'inherit' }}>
+                Copyright &amp; DMCA Policy
+              </Link>
+              .
+            </p>
           </div>
         ) : (
           <div className="rf-status warning" role="note" style={{ marginBottom: 28 }}>
             <AlertCircle size={16} aria-hidden="true" />
             <span>
-              {platform.name} is currently marked <strong>{status}</strong>. We do not bypass login walls or platform restrictions.{' '}
+              {platform.name} downloads are currently <strong>not supported</strong>. ReelFetch does not use login cookies or bypass platform authentication.{' '}
               <Link href="/#platforms" style={{ textDecoration: 'underline', color: 'inherit', fontWeight: 600 }}>
-                View available platforms
+                View supported platforms
               </Link>
               .
             </span>
@@ -112,16 +139,96 @@ export default function PlatformPage({ slug }: { slug: string }) {
           <p className="rf-result-note">{platform.note}</p>
         </section>
 
-        {platform.troubleshooting.length > 0 && (
+        {isAvailable && platform.supportedFormats && platform.supportedFormats.length > 0 && (
+          <section className="rf-platform-faq" aria-labelledby="platform-formats-title">
+            <h2 id="platform-formats-title">Supported {platform.name} link formats</h2>
+            <div className="rf-compare-table-wrap">
+              <table className="rf-compare-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Link type</th>
+                    <th scope="col">Example format</th>
+                    <th scope="col">Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {platform.supportedFormats.map((fmt) => (
+                    <tr key={fmt.label}>
+                      <th scope="row">{fmt.label}</th>
+                      <td><code>{fmt.example}</code></td>
+                      <td>{fmt.notes}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {isAvailable && platform.qualityBehavior && (
+          <section className="rf-platform-faq" aria-labelledby="platform-quality-title">
+            <h2 id="platform-quality-title">How {platform.name} video quality &amp; formats work</h2>
+            <p className="rf-prose" style={{ margin: 0 }}>{platform.qualityBehavior}</p>
+          </section>
+        )}
+
+        {isAvailable && platform.commonErrors && platform.commonErrors.length > 0 && (
+          <section className="rf-platform-faq" aria-labelledby="platform-errors-title">
+            <h2 id="platform-errors-title">Common {platform.name} errors &amp; fixes</h2>
+            <div className="rf-compare-table-wrap">
+              <table className="rf-compare-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Error or symptom</th>
+                    <th scope="col">How to fix</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {platform.commonErrors.map((item) => (
+                    <tr key={item.error}>
+                      <th scope="row">{item.error}</th>
+                      <td>{item.fix}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {isAvailable && platform.deviceNotes && platform.deviceNotes.length > 0 && (
+          <section className="rf-platform-faq" aria-labelledby="platform-devices-title">
+            <h2 id="platform-devices-title">Android, iPhone &amp; desktop notes for {platform.name}</h2>
+            <div className="rf-platform-device-grid">
+              {platform.deviceNotes.map((item) => (
+                <div key={item.device} className="rf-platform-device-card">
+                  <h3>{item.device}</h3>
+                  <p>{item.guidance}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {isAvailable && platform.limitations && platform.limitations.length > 0 ? (
+          <section className="rf-platform-faq" aria-labelledby="platform-limits-title">
+            <h2 id="platform-limits-title">{platform.name} limitations &amp; boundaries</h2>
+            <ul className="rf-prose" style={{ paddingLeft: 20 }}>
+              {platform.limitations.map((limit) => (
+                <li key={limit} style={{ marginBottom: 8 }}>{limit}</li>
+              ))}
+            </ul>
+          </section>
+        ) : platform.troubleshooting.length > 0 ? (
           <section className="rf-platform-faq" aria-labelledby="platform-troubleshoot-title">
-            <h2 id="platform-troubleshoot-title">{platform.name} troubleshooting</h2>
+            <h2 id="platform-troubleshoot-title">{platform.name} notes</h2>
             <ul className="rf-prose" style={{ paddingLeft: 20 }}>
               {platform.troubleshooting.map((tip) => (
                 <li key={tip} style={{ marginBottom: 8 }}>{tip}</li>
               ))}
             </ul>
           </section>
-        )}
+        ) : null}
 
         <section className="rf-platform-faq" aria-labelledby="platform-faq-title">
           <h2 id="platform-faq-title">About {platform.name} links</h2>
@@ -138,9 +245,11 @@ export default function PlatformPage({ slug }: { slug: string }) {
         <section className="rf-platform-faq" aria-labelledby="related-title">
           <h2 id="related-title">Other download pages &amp; guides</h2>
           <nav className="rf-related" aria-label="Related platforms">
-            {platformRegistry.filter((item) => item.id !== platform.id).map((item) => (
-              <Link key={item.id} href={`/platform/${item.id}`}>{item.name} downloader</Link>
-            ))}
+            {platformRegistry
+              .filter((item) => item.id !== platform.id && getPlatformStatus(item.id) === 'Available')
+              .map((item) => (
+                <Link key={item.id} href={`/platform/${item.id}`}>{item.name} downloader</Link>
+              ))}
             {(platformGuidesBySlug[platform.id] ?? []).map((guide) => (
               <Link key={guide.href} href={guide.href}>{guide.label}</Link>
             ))}

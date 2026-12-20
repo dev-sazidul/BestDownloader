@@ -1,6 +1,6 @@
 import { brand, DEFAULT_SITE_URL } from '@/config/brand';
 import type { BlogPost } from '@/data/blogs';
-import { homeFaq, moreFaq } from '@/content/site';
+import { fullFaq, homeFaq } from '@/content/site';
 import { getPlatformById, platformRegistry } from '@/data/platforms';
 import { absoluteUrl, siteOrigin } from '@/lib/seo';
 
@@ -48,6 +48,7 @@ export function getBlogPostJsonLd(post: BlogPost) {
     },
     headline: post.title,
     description: post.metaDescription || post.excerpt,
+    image: `${DEFAULT_SITE_URL}${post.image}`,
     url: postUrl,
     datePublished: post.publishedAt,
     dateModified: post.updatedAt || post.publishedAt,
@@ -142,7 +143,7 @@ export function homeGraph() {
         applicationCategory: 'MultimediaApplication',
         operatingSystem: 'Any (web browser)',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        description: 'Free online video downloader for public Facebook, YouTube, and TikTok videos and Shorts/Reels. No account required. Instagram, X, Pinterest, and Reddit are Coming Soon.',
+        description: 'Free online video downloader for public Facebook, YouTube, TikTok, Instagram, X (Twitter), and Pinterest videos, Reels, and Shorts. No account required.',
         publisher: { '@id': `${origin}/#organization` },
       },
       faqPage(homeFaq),
@@ -166,6 +167,9 @@ const howToTitleByPlatform: Record<string, string> = {
   facebook: 'How to download a public Facebook video or Reel with ReelFetch',
   youtube: 'How to download a public YouTube video or Short with ReelFetch',
   tiktok: 'How to download a public TikTok video with ReelFetch',
+  instagram: 'How to download a public Instagram Reel or video with ReelFetch',
+  x: 'How to download a public X (Twitter) video with ReelFetch',
+  pinterest: 'How to download a public Pinterest video pin with ReelFetch',
 };
 
 const howToStepNames = ['Copy the link', 'Paste into ReelFetch', 'Choose quality and download'] as const;
@@ -211,4 +215,4 @@ export function relatedPlatforms(currentId: string) {
   return platformRegistry.filter((platform) => platform.id !== currentId);
 }
 
-export const faqItems = [...homeFaq, ...moreFaq];
+export const faqItems = fullFaq;

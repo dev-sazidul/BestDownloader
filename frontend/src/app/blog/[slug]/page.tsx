@@ -1,11 +1,10 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Calendar, Clock, Share2, Tag } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Calendar, Clock, Tag } from 'lucide-react';
 import { blogs, getBlogPostBySlug } from '@/data/blogs';
 import { buildMetadata } from '@/lib/seo';
 import { getBlogPostJsonLd, getBreadcrumbJsonLd, getFaqOnlyJsonLd } from '@/lib/structured-data';
 import { DEFAULT_SITE_URL } from '@/config/brand';
-import { FutureSolutionBadge } from '@/components/ecosystem-tools';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -66,7 +65,6 @@ export default async function BlogPostPage({ params }: Props) {
 
             <div className="rf-article-header-meta">
               <span className="rf-blog-category">{post.category}</span>
-              <FutureSolutionBadge />
             </div>
 
             <h1 className="rf-article-title">{post.title}</h1>
@@ -74,11 +72,14 @@ export default async function BlogPostPage({ params }: Props) {
 
             <div className="rf-article-byline">
               <div className="rf-article-author-info">
-                <span>Published by <strong><a href="https://futuresolutionai.com" target="_blank" rel="noopener noreferrer">FutureSolutionAI Editorial</a></strong></span>
+                <span>By <strong><Link href="/about">{post.authorName || 'Md. Sazidul islam'}</Link></strong> · ReelFetch Editorial</span>
                 <div className="rf-article-dates">
                   <span className="rf-blog-time-item">
                     <Calendar size={13} aria-hidden="true" />
-                    <time dateTime={post.publishedAt}>{post.publishedAt}</time>
+                    <span>Published <time dateTime={post.publishedAt}>{post.publishedAt}</time></span>
+                  </span>
+                  <span className="rf-blog-time-item">
+                    <span>Updated <time dateTime={post.updatedAt || post.publishedAt}>{post.updatedAt || post.publishedAt}</time></span>
                   </span>
                   <span className="rf-blog-time-item">
                     <Clock size={13} aria-hidden="true" />
@@ -91,6 +92,15 @@ export default async function BlogPostPage({ params }: Props) {
         </header>
 
         <div className="rf-container" style={{ maxWidth: 840 }}>
+          <figure className="rf-article-hero-figure">
+            <img
+              src={post.image}
+              alt={post.imageAlt}
+              width={1200}
+              height={630}
+            />
+          </figure>
+
           <div
             className="rf-prose rf-article-body"
             dangerouslySetInnerHTML={{ __html: post.content }}
@@ -132,30 +142,35 @@ export default async function BlogPostPage({ params }: Props) {
                 Try ReelFetch <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
-            <nav className="rf-related" aria-label="Related tools and comparisons" style={{ marginTop: 12 }}>
-              <Link href="/platform/facebook">Facebook Video Downloader</Link>
-              <Link href="/platform/youtube">YouTube Video Downloader</Link>
-              <Link href="/platform/tiktok">TikTok Video Downloader</Link>
-              <Link href="/best-free-video-downloader-online">Best Free Video Downloader Online</Link>
-              <Link href="/reelfetch-vs-snapsave">ReelFetch vs SnapSave</Link>
-              <Link href="/reelfetch-vs-ssstik">ReelFetch vs SSSTik</Link>
+            <p style={{ marginTop: 10, marginBottom: 10, fontSize: 13 }}>
+              <strong>Permission reminder:</strong> Download only your own videos or public content you have explicit permission to save. Review our{' '}
+              <Link href="/copyright" style={{ textDecoration: 'underline' }}>Copyright &amp; DMCA Policy</Link>.
+            </p>
+            <nav className="rf-related" aria-label="Related tools and guides" style={{ marginTop: 12 }}>
+              <Link href="/platform/facebook">Facebook</Link>
+              <Link href="/platform/youtube">YouTube</Link>
+              <Link href="/platform/tiktok">TikTok</Link>
+              <Link href="/platform/instagram">Instagram</Link>
+              <Link href="/platform/x">X (Twitter)</Link>
+              <Link href="/platform/pinterest">Pinterest</Link>
+              <Link href="/best-free-video-downloader-online">How to Choose a Downloader</Link>
               <Link href="/reelfetch-in-numbers">ReelFetch in Numbers</Link>
             </nav>
           </div>
 
-          <div className="rf-article-author-card">
-            <div className="rf-article-author-header">
-              <div>
-                <span className="rf-eyebrow" style={{ fontSize: 10 }}>About The Publisher</span>
-                <h3>FutureSolutionAI Engineering &amp; Media Labs</h3>
-              </div>
-              <FutureSolutionBadge />
+          <aside className="rf-author-bio-box" aria-label="About the author">
+            <div className="rf-author-bio-badge" aria-hidden="true">MS</div>
+            <div className="rf-author-bio-body">
+              <span className="rf-eyebrow" style={{ fontSize: 10 }}>About the Author</span>
+              <h3>{post.authorName || 'Md. Sazidul islam'} · ReelFetch Editorial</h3>
+              <p>
+                Founder of FutureSolutionAI in Dhaka, Bangladesh, and maintainer of ReelFetch (bestdownloader.site). Every platform walkthrough and technical note on this site is tested against real public video URLs without login workarounds and updated when platform behavior changes.
+              </p>
+              <Link href="/about" className="rf-text-link" style={{ marginTop: 8, fontSize: 13 }}>
+                Read our About page &amp; Editorial Policy <ArrowRight size={14} aria-hidden="true" />
+              </Link>
             </div>
-            <p>
-              ReelFetch is a flagship free media utility engineered by <a href="https://futuresolutionai.com" target="_blank" rel="noopener noreferrer">FutureSolutionAI</a>.
-              We specialize in custom web applications, SaaS platform development, and AI-driven automation pipelines designed to help content creators, businesses, and digital agencies scale their operations.
-            </p>
-          </div>
+          </aside>
 
           <div className="rf-article-navigation">
             <Link href="/blog" className="rf-button rf-button-secondary">

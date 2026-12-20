@@ -1,8 +1,7 @@
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Calendar, Clock, Sparkles } from 'lucide-react';
+import { ArrowRight, Calendar, Clock, User } from 'lucide-react';
 import { blogs } from '@/data/blogs';
 import { buildMetadata } from '@/lib/seo';
-import { FutureSolutionBadge, EcosystemSection } from '@/components/ecosystem-tools';
 
 export const generateMetadata = () => buildMetadata('/blog');
 
@@ -11,13 +10,10 @@ export default function BlogIndexPage() {
     <>
       <section className="rf-page-hero">
         <div className="rf-container">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
-            <span className="rf-eyebrow">Creator Guides &amp; Insights</span>
-            <FutureSolutionBadge />
-          </div>
+          <span className="rf-eyebrow">Creator Guides &amp; Insights</span>
           <h1>Video Production &amp; Creator Workflows</h1>
           <p>
-            Expert guides on cross-platform video archiving, vertical short repurposing, audio extraction, thumbnail psychology, and modern video codecs—brought to you by ReelFetch and FutureSolutionAI.
+            Practical guides on saving public videos, understanding video quality and codecs, and respecting copyright—written and maintained by the ReelFetch team.
           </p>
         </div>
       </section>
@@ -27,12 +23,22 @@ export default function BlogIndexPage() {
           <div className="rf-blog-grid">
             {blogs.map((post) => (
               <article key={post.slug} className="rf-blog-card">
+                <Link href={`/blog/${post.slug}`} className="rf-blog-card-thumb" aria-label={`Read ${post.title}`}>
+                  <img
+                    src={post.image}
+                    alt={post.imageAlt}
+                    width={600}
+                    height={315}
+                    loading="lazy"
+                  />
+                </Link>
+
                 <div className="rf-blog-card-meta">
                   <span className="rf-blog-category">{post.category}</span>
                   <div className="rf-blog-time">
                     <span className="rf-blog-time-item">
                       <Calendar size={13} aria-hidden="true" />
-                      <time dateTime={post.publishedAt}>{post.publishedAt}</time>
+                      <time dateTime={post.updatedAt || post.publishedAt}>{post.updatedAt || post.publishedAt}</time>
                     </span>
                     <span className="rf-blog-time-item">
                       <Clock size={13} aria-hidden="true" />
@@ -48,6 +54,11 @@ export default function BlogIndexPage() {
                 </h2>
 
                 <p className="rf-blog-card-excerpt">{post.excerpt}</p>
+
+                <div className="rf-blog-card-author">
+                  <User size={13} aria-hidden="true" />
+                  <span>By <strong>{post.authorName || 'Md. Sazidul islam'}</strong> · ReelFetch Editorial</span>
+                </div>
 
                 <div className="rf-blog-card-tags">
                   {post.tags.slice(0, 3).map((tag) => (
@@ -65,8 +76,6 @@ export default function BlogIndexPage() {
           </div>
         </div>
       </section>
-
-      <EcosystemSection />
     </>
   );
 }

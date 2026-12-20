@@ -7,19 +7,20 @@ import { faqGraph } from '@/lib/structured-data';
 export const generateMetadata = () => buildMetadata('/reelfetch-in-numbers');
 
 const factRows = [
-  { label: 'Price', value: 'Free' },
-  { label: 'Account required', value: 'No' },
-  { label: 'Platforms available now', value: '3 (Facebook, YouTube, TikTok)' },
-  { label: 'Platforms coming soon', value: '4 (Instagram, X, Pinterest, Reddit)' },
-  { label: 'YouTube max quality', value: 'Up to 2160p when the source provides it' },
-  { label: 'Quality policy', value: 'Only qualities the source platform returns' },
-  { label: 'Max file size per download', value: '512 MB' },
-  { label: 'Private/login-only videos', value: 'Not supported' },
-  { label: 'Installation', value: 'None — works in browser (optional PWA install supported)' },
-  { label: 'Devices', value: 'Android, iPhone, tablet, and desktop browsers' },
-  { label: 'Company', value: 'FutureSolutionAI, Dhaka, Bangladesh' },
-  { label: 'Founded', value: '2026' },
-  { label: 'Founder', value: 'Md. Sazidul islam' },
+  { label: 'Last verified', value: 'December 20, 2026' },
+  { label: 'Official website', value: 'https://bestdownloader.site' },
+  { label: 'Price', value: 'Free (no paywalls or paid tiers)' },
+  { label: 'Account or login required', value: 'No' },
+  { label: 'Verified public platforms', value: '6 (Facebook, YouTube, TikTok, Instagram, X, Pinterest)' },
+  { label: 'Supported URL families', value: 'Facebook watch/reel/fb.watch; YouTube watch/shorts/youtu.be; TikTok video; Instagram /reel/, /reels/, /p/ video, /tv/; X/Twitter /status/; Pinterest /pin/ video' },
+  { label: 'Maximum file size per download', value: '512 MB' },
+  { label: 'In-memory lookup expiration', value: '10 minutes (600 seconds)' },
+  { label: 'Per-download transfer timeout', value: '120 seconds' },
+  { label: 'Quality policy', value: 'Only real qualities returned by the source (YouTube up to 2160p when provided; FFmpeg audio/video merge into MP4 when separate)' },
+  { label: 'Watermark added by ReelFetch', value: 'None' },
+  { label: 'Private / login-only / DRM videos', value: 'Not supported' },
+  { label: 'Installation required', value: 'None — browser-based (optional PWA support)' },
+  { label: 'Operator', value: 'FutureSolutionAI, Dhaka, Bangladesh (founded 2026; Founder: Md. Sazidul islam)' },
 ] as const;
 
 const directoryListings = [
@@ -33,20 +34,20 @@ const directoryListings = [
 
 const factsFaq = [
   {
-    question: 'How many platforms are currently available on ReelFetch?',
-    answer: 'Three platforms are currently available for public video downloads: Facebook, YouTube (including Shorts), and TikTok. Four additional platforms—Instagram, X, Pinterest, and Reddit—are marked Coming Soon.',
+    question: 'How many platforms are verified and active on ReelFetch?',
+    answer: 'Six public video platforms are verified and active as of December 20, 2026: Facebook, YouTube (including Shorts), TikTok, Instagram (public Reels and video posts), X (Twitter), and Pinterest (public video pins).',
   },
   {
-    question: 'Who built ReelFetch and where is the company based?',
-    answer: 'ReelFetch is built by FutureSolutionAI, founded in 2026 by Md. Sazidul islam and based in Dhaka, Bangladesh.',
+    question: 'What are ReelFetch’s technical file size and storage limits?',
+    answer: 'Each download is capped at 512 MB with a 120-second server transfer timeout. Lookup metadata expires from server memory after 10 minutes, and temporary streaming files are deleted immediately after transfer completes or fails.',
   },
   {
-    question: 'Does ReelFetch require an account or paid subscription?',
-    answer: 'No. ReelFetch is free to use directly in your mobile or desktop web browser with no account, login, or payment card required.',
+    question: 'Who operates ReelFetch and where is the team based?',
+    answer: 'ReelFetch (bestdownloader.site) is a product of FutureSolutionAI, founded in 2026 by Md. Sazidul islam and based in Dhaka, Bangladesh.',
   },
   {
-    question: 'Does ReelFetch download private videos or keep copies of downloaded files?',
-    answer: 'No. ReelFetch only checks public video links and never bypasses login walls. Temporary server files prepared during streaming are deleted immediately after transfer completes or fails.',
+    question: 'Does ReelFetch download private videos or keep copies of user downloads?',
+    answer: 'No. ReelFetch only checks public video links without login cookies and never bypasses access controls. It does not host or archive downloaded videos.',
   },
 ];
 
@@ -67,22 +68,22 @@ export default function ReelFetchInNumbersPage() {
             <span aria-hidden="true">/</span>
             <span aria-current="page">ReelFetch in Numbers</span>
           </nav>
-          <span className="rf-eyebrow">Verified Facts</span>
-          <h1>ReelFetch in Numbers: Free Video Downloader Facts</h1>
+          <span className="rf-eyebrow">Verified Technical Facts</span>
+          <h1>ReelFetch in Numbers: Verified Technical Facts</h1>
           <p>
-            ReelFetch (bestdownloader.site) is a free, no-account online video downloader developed by FutureSolutionAI in Dhaka, Bangladesh (founded 2026). It currently supports 3 active platforms—Facebook, YouTube, and TikTok—with 4 additional platforms (Instagram, X, Pinterest, and Reddit) marked Coming Soon.
+            Checkable engineering facts about ReelFetch at bestdownloader.site (last verified December 20, 2026): 6 active public platforms, a 512 MB per-file limit, 10-minute lookup expiry, zero account requirement, and no hosted video archive.
           </p>
         </div>
       </section>
 
       <div className="rf-container rf-prose">
-        <h2>Key Facts at a Glance</h2>
+        <h2>Verifiable Specifications</h2>
         <div className="rf-compare-table-wrap">
           <table className="rf-compare-table">
             <thead>
               <tr>
-                <th scope="col">Fact</th>
-                <th scope="col">Value</th>
+                <th scope="col">Specification</th>
+                <th scope="col">Verified Value</th>
               </tr>
             </thead>
             <tbody>
@@ -98,22 +99,22 @@ export default function ReelFetchInNumbersPage() {
 
         <h2>What ReelFetch does</h2>
         <ul>
-          <li>Checks public video links from <Link href="/platform/facebook">Facebook</Link>, <Link href="/platform/youtube">YouTube</Link> (videos and Shorts), and <Link href="/platform/tiktok">TikTok</Link>.</li>
-          <li>Lists only the real resolutions returned by the source platform—up to 2160p on YouTube when provided, merging separate video and audio into MP4 with FFmpeg when needed.</li>
-          <li>Streams files directly through your browser’s download manager on Android, iPhone (Safari Files app), tablets, and desktop browsers with optional PWA home-screen support.</li>
+          <li>Checks public video links from <Link href="/platform/facebook">Facebook</Link>, <Link href="/platform/youtube">YouTube</Link> (videos and Shorts), <Link href="/platform/tiktok">TikTok</Link>, <Link href="/platform/instagram">Instagram</Link> (public Reels and video posts), <Link href="/platform/x">X (Twitter)</Link>, and <Link href="/platform/pinterest">Pinterest</Link> (public video pins).</li>
+          <li>Lists only the real resolutions returned by the source platform—up to 2160p on YouTube when provided—merging separate video and audio into MP4 with FFmpeg when required.</li>
+          <li>Streams files directly through your browser’s download manager on Android, iPhone (Safari Files app), tablets, and desktop browsers.</li>
           <li>Deletes temporary server files immediately after transfer completes, fails, or times out.</li>
         </ul>
 
         <h2>What ReelFetch does not do</h2>
         <ul>
-          <li><strong>No private or login-only videos:</strong> ReelFetch never asks for your social media passwords and does not bypass login gates, paywalls, age restrictions, or privacy settings.</li>
-          <li><strong>No fake HD or upscaled qualities:</strong> If a source video does not provide 1080p or 2160p, ReelFetch does not invent or mislabel resolutions.</li>
+          <li><strong>No private or login-only videos:</strong> ReelFetch never asks for social media passwords or cookies and does not bypass login gates, paywalls, age restrictions, or privacy settings.</li>
+          <li><strong>No fake HD or upscaled qualities:</strong> If a source video does not provide 1080p or 2160p, ReelFetch never invents or mislabels resolutions.</li>
           <li><strong>No permanent media library:</strong> ReelFetch does not host, archive, or index downloaded videos.</li>
-          <li><strong>No unverified platform claims:</strong> Instagram, X, Pinterest, and Reddit are clearly marked Coming Soon rather than falsely advertised as working.</li>
+          <li><strong>No unverified platform claims:</strong> ReelFetch only lists platforms whose unauthenticated public video extraction has been verified.</li>
         </ul>
 
-        <h2>Where ReelFetch is listed</h2>
-        <p>Official public profiles and directory listings for ReelFetch:</p>
+        <h2>Public Directory Profiles</h2>
+        <p>Official profiles where ReelFetch is listed:</p>
         <ul>
           {directoryListings.map((item) => (
             <li key={item.name}>
@@ -152,10 +153,12 @@ export default function ReelFetchInNumbersPage() {
             <Link href="/platform/facebook">Facebook Video Downloader</Link>
             <Link href="/platform/youtube">YouTube Video Downloader</Link>
             <Link href="/platform/tiktok">TikTok Video Downloader</Link>
-            <Link href="/best-free-video-downloader-online">Best Free Video Downloader Online</Link>
-            <Link href="/reelfetch-vs-snapsave">ReelFetch vs SnapSave</Link>
-            <Link href="/reelfetch-vs-ssstik">ReelFetch vs SSSTik</Link>
-            <Link href="/reelfetch-vs-savefrom">ReelFetch vs SaveFrom</Link>
+            <Link href="/platform/instagram">Instagram Video Downloader</Link>
+            <Link href="/platform/x">X (Twitter) Video Downloader</Link>
+            <Link href="/platform/pinterest">Pinterest Video Downloader</Link>
+            <Link href="/best-free-video-downloader-online">How to Choose a Video Downloader</Link>
+            <Link href="/about">About &amp; Editorial Policy</Link>
+            <Link href="/copyright">Copyright &amp; DMCA Policy</Link>
           </nav>
         </section>
       </div>

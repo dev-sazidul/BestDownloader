@@ -47,6 +47,11 @@ const nextConfig: NextConfig = {
         destination: 'https://bestdownloader.site/:path*',
         statusCode: 301,
       },
+      {
+        source: '/dmca',
+        destination: '/copyright',
+        statusCode: 301,
+      },
     ];
   },
   async headers() {
