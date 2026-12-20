@@ -12,10 +12,10 @@ test('platforms.json has honest availability statuses and troubleshooting', () =
   assert.equal(byId.facebook.status, 'Available');
   assert.equal(byId.youtube.status, 'Available');
   assert.equal(byId.tiktok.status, 'Available');
-  assert.equal(byId.instagram.status, 'Coming Soon');
-  assert.equal(byId.x.status, 'Coming Soon');
-  assert.equal(byId.pinterest.status, 'Coming Soon');
-  assert.equal(byId.reddit.status, 'Coming Soon');
+  assert.equal(byId.instagram.status, 'Available');
+  assert.equal(byId.x.status, 'Available');
+  assert.equal(byId.pinterest.status, 'Available');
+  assert.equal(byId.reddit.status, 'Unavailable');
   for (const p of data.platforms) {
     assert.ok(Array.isArray(p.troubleshooting) && p.troubleshooting.length >= 2, `${p.id} missing troubleshooting`);
   }
@@ -27,10 +27,10 @@ test('sitemap.xml includes lastmod and excludes Coming Soon platforms', () => {
   assert.match(sitemap, /\/platform\/facebook/);
   assert.match(sitemap, /\/platform\/youtube/);
   assert.match(sitemap, /\/platform\/tiktok/);
-  assert.doesNotMatch(sitemap, /\/platform\/instagram/);
+  assert.match(sitemap, /\/platform\/instagram/);
+  assert.match(sitemap, /\/platform\/x</);
+  assert.match(sitemap, /\/platform\/pinterest/);
   assert.doesNotMatch(sitemap, /\/platform\/reddit/);
-  assert.doesNotMatch(sitemap, /\/platform\/pinterest/);
-  assert.doesNotMatch(sitemap, /\/platform\/x</);
 });
 
 test('og-image.png exists and is a valid PNG', () => {
@@ -67,8 +67,15 @@ test('next.config.ts configures required security headers', () => {
 test('llms.txt and robots.txt include AEO/GEO foundation rules', () => {
   const llms = fs.readFileSync(path.join(root, 'public/llms.txt'), 'utf8');
   assert.match(llms, /^# ReelFetch/m);
-  assert.match(llms, /Available platforms: Facebook, YouTube, TikTok/);
-  assert.match(llms, /Coming soon: Instagram, X, Pinterest, Reddit/);
+  assert.match(llms, /Available platforms: Facebook, YouTube, TikTok, Instagram, X \(Twitter\), Pinterest/);
+  assert.doesNotMatch(llms, /Reddit/i);
+  assert.doesNotMatch(llms, /Coming soon/i);
+  assert.match(llms, /https:\/\/bestdownloader\.site\/platform\/instagram/);
+  assert.match(llms, /https:\/\/bestdownloader\.site\/platform\/x/);
+  assert.match(llms, /https:\/\/bestdownloader\.site\/platform\/pinterest/);
+  assert.match(llms, /https:\/\/bestdownloader\.site\/blog\/how-to-download-instagram-reels-video-free/);
+  assert.match(llms, /https:\/\/bestdownloader\.site\/blog\/how-to-download-x-twitter-video-free/);
+  assert.match(llms, /https:\/\/bestdownloader\.site\/blog\/how-to-download-pinterest-video-free/);
 
   const robots = fs.readFileSync(path.join(root, 'public/robots.txt'), 'utf8');
   assert.match(robots, /User-agent: \*\nAllow: \/\nDisallow: \/api\//);
@@ -78,7 +85,7 @@ test('llms.txt and robots.txt include AEO/GEO foundation rules', () => {
   assert.match(robots, /Sitemap: https:\/\/bestdownloader\.site\/sitemap\.xml/);
 });
 
-test('built homepage HTML contains single valid FAQPage JSON-LD matching all 8 visible questions', () => {
+test('built homepage HTML contains single valid FAQPage JSON-LD matching all 5 visible questions', () => {
   const htmlPath = path.join(root, '.next/server/app/index.html');
   assert.ok(fs.existsSync(htmlPath), 'Run npm run build before running this test');
   const html = fs.readFileSync(htmlPath, 'utf8');
@@ -96,15 +103,15 @@ test('built homepage HTML contains single valid FAQPage JSON-LD matching all 8 v
     }
   }
   assert.equal(faqNodes.length, 1, 'Expected exactly one FAQPage JSON-LD block on homepage');
-  assert.equal(faqNodes[0].mainEntity.length, 8, 'Expected 8 FAQ questions in FAQPage JSON-LD');
+  assert.equal(faqNodes[0].mainEntity.length, 5, 'Expected 5 FAQ questions in homepage FAQPage JSON-LD');
   for (const item of faqNodes[0].mainEntity) {
     assert.ok(html.includes(item.name), `Missing visible question in HTML: ${item.name}`);
     assert.ok(html.includes(item.acceptedAnswer.text), `Missing visible answer in HTML for: ${item.name}`);
   }
 });
 
-test('built platform pages for facebook, youtube, and tiktok each contain single valid 6-question FAQPage JSON-LD', () => {
-  for (const slug of ['facebook', 'youtube', 'tiktok']) {
+test('built platform pages for facebook, youtube, tiktok, instagram, x, and pinterest each contain single valid 6-question FAQPage JSON-LD', () => {
+  for (const slug of ['facebook', 'youtube', 'tiktok', 'instagram', 'x', 'pinterest']) {
     const htmlPath = path.join(root, `.next/server/app/platform/${slug}.html`);
     assert.ok(fs.existsSync(htmlPath), `Missing built HTML for /platform/${slug}`);
     const html = fs.readFileSync(htmlPath, 'utf8');
@@ -175,37 +182,33 @@ test('built homepage and about page contain identical Organization JSON-LD and h
   assert.match(aboutHtml, /support@reelfetch\.com/);
 });
 
-test('reelfetch-vs-snapsave comparison page is built, in sitemap, and has valid 5-question FAQPage JSON-LD', () => {
+test('noindexed vs pages are excluded from sitemap, contain zero placeholders, and have valid FAQPage JSON-LD', () => {
   const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
-  assert.match(sitemap, /https:\/\/bestdownloader\.site\/reelfetch-vs-snapsave/);
+  for (const slug of ['reelfetch-vs-snapsave', 'reelfetch-vs-ssstik', 'reelfetch-vs-savefrom']) {
+    assert.ok(!sitemap.includes(`/${slug}`), `Noindexed /${slug} must not appear in sitemap.xml`);
+    const htmlPath = path.join(root, `.next/server/app/${slug}.html`);
+    assert.ok(fs.existsSync(htmlPath), `Missing built HTML for /${slug}`);
+    const html = fs.readFileSync(htmlPath, 'utf8');
+    const decoded = html.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"');
+    assert.match(html, /<meta name="robots" content="noindex,\s*follow"/i, `/${slug} must be noindex,follow`);
+    assert.ok(!/Check SnapSave|Check SSSTik|Check SaveFrom|Check site/i.test(html), `Placeholder text found in /${slug}`);
 
-  const htmlPath = path.join(root, '.next/server/app/reelfetch-vs-snapsave.html');
-  assert.ok(fs.existsSync(htmlPath), 'Missing built HTML for /reelfetch-vs-snapsave');
-  const html = fs.readFileSync(htmlPath, 'utf8');
-  const decoded = html.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"');
-
-  assert.match(html, /ReelFetch vs SnapSave: Which Free Video Downloader Is Better\? \| ReelFetch/);
-  assert.match(html, /https:\/\/bestdownloader\.site\/reelfetch-vs-snapsave/);
-  assert.match(html, /<table class="rf-compare-table">/);
-  for (const href of ['href="/"', 'href="/platform/facebook"', 'href="/platform/youtube"', 'href="/platform/tiktok"', 'href="/blog"']) {
-    assert.ok(html.includes(href), `Missing internal link ${href}`);
-  }
-
-  const faqNodes = [];
-  for (const match of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
-    const parsed = JSON.parse(match[1]);
-    if (parsed['@type'] === 'FAQPage') faqNodes.push(parsed);
-    if (Array.isArray(parsed['@graph'])) {
-      for (const node of parsed['@graph']) {
-        if (node['@type'] === 'FAQPage') faqNodes.push(node);
+    const faqNodes = [];
+    for (const match of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      const parsed = JSON.parse(match[1]);
+      if (parsed['@type'] === 'FAQPage') faqNodes.push(parsed);
+      if (Array.isArray(parsed['@graph'])) {
+        for (const node of parsed['@graph']) {
+          if (node['@type'] === 'FAQPage') faqNodes.push(node);
+        }
       }
     }
-  }
-  assert.equal(faqNodes.length, 1, 'Expected 1 FAQPage JSON-LD on /reelfetch-vs-snapsave');
-  assert.equal(faqNodes[0].mainEntity.length, 5, 'Expected 5 FAQ items on /reelfetch-vs-snapsave');
-  for (const item of faqNodes[0].mainEntity) {
-    assert.ok(decoded.includes(item.name), `Missing visible FAQ question: ${item.name}`);
-    assert.ok(decoded.includes(item.acceptedAnswer.text), `Missing visible FAQ answer: ${item.name}`);
+    assert.equal(faqNodes.length, 1, `Expected 1 FAQPage JSON-LD on /${slug}`);
+    assert.ok(faqNodes[0].mainEntity.length >= 4, `Expected >=4 FAQ items on /${slug}`);
+    for (const item of faqNodes[0].mainEntity) {
+      assert.ok(decoded.includes(item.name), `Missing visible FAQ question on /${slug}: ${item.name}`);
+      assert.ok(decoded.includes(item.acceptedAnswer.text), `Missing visible FAQ answer on /${slug}: ${item.name}`);
+    }
   }
 });
 
@@ -228,7 +231,7 @@ test('tiktok direct-answer blog post is built, in sitemap & blog index, with Blo
     'href="/platform/tiktok"',
     'href="/platform/facebook"',
     'href="/platform/youtube"',
-    'href="/reelfetch-vs-ssstik"',
+    'href="/best-free-video-downloader-online"',
     'href="/blog/how-to-download-facebook-reels-video-free"',
   ]) {
     assert.ok(html.includes(href), `Missing internal link ${href}`);
@@ -262,8 +265,8 @@ test('HowTo, BreadcrumbList, FAQ direct answer, and no duplicate schema types ac
     return nodes;
   };
 
-  // 1. Check /platform/{facebook,youtube,tiktok} have exactly 1 HowTo matching visible steps + 1 BreadcrumbList + 1 FAQPage
-  for (const slug of ['facebook', 'youtube', 'tiktok']) {
+  // 1. Check /platform/{facebook,youtube,tiktok,instagram,x,pinterest} have exactly 1 HowTo matching visible steps + 1 BreadcrumbList + 1 FAQPage
+  for (const slug of ['facebook', 'youtube', 'tiktok', 'instagram', 'x', 'pinterest']) {
     const html = fs.readFileSync(path.join(root, `.next/server/app/platform/${slug}.html`), 'utf8');
     const decoded = html.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"');
     const nodes = extractNodes(html);
@@ -282,7 +285,7 @@ test('HowTo, BreadcrumbList, FAQ direct answer, and no duplicate schema types ac
 
   // 2. Check /faq has direct-answer paragraph and no duplicate schema types
   const faqHtml = fs.readFileSync(path.join(root, '.next/server/app/faq.html'), 'utf8');
-  assert.ok(faqHtml.includes('ReelFetch is a free online video downloader for public Facebook, YouTube, and TikTok videos.'));
+  assert.ok(faqHtml.includes('ReelFetch is a free online video downloader for public Facebook, YouTube, TikTok, Instagram, X (Twitter), and Pinterest videos.'));
   const faqTypes = extractNodes(faqHtml).map((n) => n['@type']);
   assert.equal(faqTypes.length, new Set(faqTypes).size, `Duplicate JSON-LD @type on /faq: ${faqTypes.join(', ')}`);
 
@@ -317,7 +320,7 @@ test('reelfetch-in-numbers facts page is built, in sitemap, has directory links 
   const html = fs.readFileSync(htmlPath, 'utf8');
   const decoded = html.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"');
 
-  assert.ok(html.includes('ReelFetch in Numbers: Free Video Downloader Facts | ReelFetch'));
+  assert.ok(html.includes('ReelFetch in Numbers: Verified Technical Facts | ReelFetch'));
   assert.ok(html.includes('https://bestdownloader.site/reelfetch-in-numbers'));
   assert.match(html, /<table class="rf-compare-table">/);
   for (const url of [
@@ -331,10 +334,11 @@ test('reelfetch-in-numbers facts page is built, in sitemap, has directory links 
     'href="/platform/facebook"',
     'href="/platform/youtube"',
     'href="/platform/tiktok"',
+    'href="/platform/instagram"',
+    'href="/platform/x"',
+    'href="/platform/pinterest"',
     'href="/best-free-video-downloader-online"',
-    'href="/reelfetch-vs-snapsave"',
-    'href="/reelfetch-vs-ssstik"',
-    'href="/reelfetch-vs-savefrom"',
+    'href="/copyright"',
   ]) {
     assert.ok(html.includes(url), `Missing expected link on /reelfetch-in-numbers: ${url}`);
   }
@@ -357,20 +361,20 @@ test('reelfetch-in-numbers facts page is built, in sitemap, has directory links 
   }
 });
 
-test('reelfetch-vs-ssstik comparison page is built, in sitemap, and has valid 5-question FAQPage JSON-LD', () => {
+test('best-free-video-downloader-online guide is built, in sitemap, placeholder-free, and has valid 5-question FAQPage JSON-LD', () => {
   const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
-  assert.match(sitemap, /https:\/\/bestdownloader\.site\/reelfetch-vs-ssstik/);
-
-  const htmlPath = path.join(root, '.next/server/app/reelfetch-vs-ssstik.html');
-  assert.ok(fs.existsSync(htmlPath), 'Missing built HTML for /reelfetch-vs-ssstik');
+  assert.ok(sitemap.includes('https://bestdownloader.site/best-free-video-downloader-online'), 'Missing best-free-video-downloader-online in sitemap.xml');
+  const htmlPath = path.join(root, '.next/server/app/best-free-video-downloader-online.html');
+  assert.ok(fs.existsSync(htmlPath), 'Missing built HTML for /best-free-video-downloader-online');
   const html = fs.readFileSync(htmlPath, 'utf8');
   const decoded = html.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"');
 
-  assert.match(html, /ReelFetch vs SSSTik: TikTok Downloader Comparison \| ReelFetch/);
-  assert.match(html, /https:\/\/bestdownloader\.site\/reelfetch-vs-ssstik/);
+  assert.ok(html.includes('How to Choose a Free Online Video Downloader (No Account) | ReelFetch'));
+  assert.ok(html.includes('https://bestdownloader.site/best-free-video-downloader-online'));
   assert.match(html, /<table class="rf-compare-table">/);
-  for (const href of ['href="/"', 'href="/platform/tiktok"', 'href="/platform/facebook"', 'href="/platform/youtube"', 'href="/reelfetch-vs-snapsave"']) {
-    assert.ok(html.includes(href), `Missing internal link ${href}`);
+  assert.ok(!/Check site|Check SnapSave|Check SSSTik|Check SaveFrom/i.test(html), 'Found placeholder text in /best-free-video-downloader-online');
+  for (const href of ['href="/"', 'href="/platform/facebook"', 'href="/platform/youtube"', 'href="/platform/tiktok"', 'href="/platform/instagram"', 'href="/platform/x"', 'href="/platform/pinterest"', 'href="/reelfetch-in-numbers"', 'href="/copyright"']) {
+    assert.ok(html.includes(href), `Missing internal link ${href} on /best-free-video-downloader-online`);
   }
 
   const faqNodes = [];
@@ -383,59 +387,11 @@ test('reelfetch-vs-ssstik comparison page is built, in sitemap, and has valid 5-
       }
     }
   }
-  assert.equal(faqNodes.length, 1, 'Expected 1 FAQPage JSON-LD on /reelfetch-vs-ssstik');
-  assert.equal(faqNodes[0].mainEntity.length, 5, 'Expected 5 FAQ items on /reelfetch-vs-ssstik');
+  assert.equal(faqNodes.length, 1, 'Expected 1 FAQPage JSON-LD on /best-free-video-downloader-online');
+  assert.equal(faqNodes[0].mainEntity.length, 5, 'Expected 5 FAQ items on /best-free-video-downloader-online');
   for (const item of faqNodes[0].mainEntity) {
     assert.ok(decoded.includes(item.name), `Missing visible FAQ question: ${item.name}`);
     assert.ok(decoded.includes(item.acceptedAnswer.text), `Missing visible FAQ answer: ${item.name}`);
-  }
-});
-
-test('reelfetch-vs-savefrom and best-free-video-downloader-online are built, in sitemap, and have valid 5-question FAQPage JSON-LD', () => {
-  const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
-  const pages = [
-    {
-      slug: 'reelfetch-vs-savefrom',
-      title: 'ReelFetch vs SaveFrom: Free Video Downloader Comparison | ReelFetch',
-      links: ['href="/"', 'href="/platform/facebook"', 'href="/platform/youtube"', 'href="/platform/tiktok"', 'href="/reelfetch-vs-snapsave"', 'href="/reelfetch-vs-ssstik"'],
-    },
-    {
-      slug: 'best-free-video-downloader-online',
-      title: 'Best Free Video Downloader Online (No Account) | ReelFetch',
-      links: ['href="/"', 'href="/platform/facebook"', 'href="/platform/youtube"', 'href="/platform/tiktok"', 'href="/reelfetch-vs-snapsave"', 'href="/reelfetch-vs-ssstik"', 'href="/reelfetch-vs-savefrom"'],
-    },
-  ];
-
-  for (const p of pages) {
-    assert.ok(sitemap.includes(`https://bestdownloader.site/${p.slug}`), `Missing ${p.slug} in sitemap.xml`);
-    const htmlPath = path.join(root, `.next/server/app/${p.slug}.html`);
-    assert.ok(fs.existsSync(htmlPath), `Missing built HTML for /${p.slug}`);
-    const html = fs.readFileSync(htmlPath, 'utf8');
-    const decoded = html.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"');
-
-    assert.ok(html.includes(p.title), `Missing title on /${p.slug}`);
-    assert.ok(html.includes(`https://bestdownloader.site/${p.slug}`), `Missing canonical on /${p.slug}`);
-    assert.match(html, /<table class="rf-compare-table">/);
-    for (const href of p.links) {
-      assert.ok(html.includes(href), `Missing internal link ${href} on /${p.slug}`);
-    }
-
-    const faqNodes = [];
-    for (const match of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
-      const parsed = JSON.parse(match[1]);
-      if (parsed['@type'] === 'FAQPage') faqNodes.push(parsed);
-      if (Array.isArray(parsed['@graph'])) {
-        for (const node of parsed['@graph']) {
-          if (node['@type'] === 'FAQPage') faqNodes.push(node);
-        }
-      }
-    }
-    assert.equal(faqNodes.length, 1, `Expected 1 FAQPage JSON-LD on /${p.slug}`);
-    assert.equal(faqNodes[0].mainEntity.length, 5, `Expected 5 FAQ items on /${p.slug}`);
-    for (const item of faqNodes[0].mainEntity) {
-      assert.ok(decoded.includes(item.name), `Missing visible FAQ question on /${p.slug}: ${item.name}`);
-      assert.ok(decoded.includes(item.acceptedAnswer.text), `Missing visible FAQ answer on /${p.slug}: ${item.name}`);
-    }
   }
 });
 
@@ -458,7 +414,7 @@ test('facebook reels direct-answer blog post is built, in sitemap & blog index, 
     'href="/platform/facebook"',
     'href="/platform/youtube"',
     'href="/platform/tiktok"',
-    'href="/reelfetch-vs-snapsave"',
+    'href="/reelfetch-in-numbers"',
     'href="/best-free-video-downloader-online"',
   ]) {
     assert.ok(html.includes(href), `Missing internal link ${href}`);
@@ -524,9 +480,6 @@ test('all internal links across every built HTML page resolve with zero 404s and
   assert.equal(locs.length, new Set(locs).size, 'Duplicate <loc> entries found in sitemap.xml');
   for (const expected of [
     'https://bestdownloader.site/best-free-video-downloader-online',
-    'https://bestdownloader.site/reelfetch-vs-snapsave',
-    'https://bestdownloader.site/reelfetch-vs-ssstik',
-    'https://bestdownloader.site/reelfetch-vs-savefrom',
     'https://bestdownloader.site/reelfetch-in-numbers',
     'https://bestdownloader.site/blog/how-to-download-facebook-reels-video-free',
     'https://bestdownloader.site/blog/how-to-download-tiktok-video-without-watermark-free',
@@ -534,18 +487,18 @@ test('all internal links across every built HTML page resolve with zero 404s and
     assert.equal(locs.filter((u) => u === expected).length, 1, `Expected ${expected} exactly once in sitemap.xml`);
   }
 
-  // Verify Directree badge, footer llms.txt, homepage Compare & learn, and platform cross-links
+  // Verify Directree badge, footer llms.txt, homepage Guides & Facts, and platform cross-links
   const homeHtml = fs.readFileSync(path.join(appDir, 'index.html'), 'utf8');
   assert.ok(homeHtml.includes('https://www.directree.io/badge/directree-badge-lightmode.svg'), 'Directree badge missing from footer');
   assert.ok(homeHtml.includes('href="/llms.txt"'), 'llms.txt link missing from footer');
-  assert.ok(homeHtml.includes('id="compare-and-learn"'), 'Compare & learn section missing from homepage');
+  assert.ok(homeHtml.includes('id="compare-and-learn"'), 'Guides & Facts section missing from homepage');
 
   const fbHtml = fs.readFileSync(path.join(appDir, 'platform/facebook.html'), 'utf8');
-  assert.ok(fbHtml.includes('/blog/how-to-download-facebook-reels-video-free') && fbHtml.includes('/reelfetch-vs-snapsave'));
+  assert.ok(fbHtml.includes('/blog/how-to-download-facebook-reels-video-free') && fbHtml.includes('/reelfetch-in-numbers'));
   const ytHtml = fs.readFileSync(path.join(appDir, 'platform/youtube.html'), 'utf8');
-  assert.ok(ytHtml.includes('/reelfetch-vs-savefrom') && ytHtml.includes('/best-free-video-downloader-online'));
+  assert.ok(ytHtml.includes('/blog/how-to-download-youtube-shorts-video-free') && ytHtml.includes('/best-free-video-downloader-online'));
   const ttHtml = fs.readFileSync(path.join(appDir, 'platform/tiktok.html'), 'utf8');
-  assert.ok(ttHtml.includes('/blog/how-to-download-tiktok-video-without-watermark-free') && ttHtml.includes('/reelfetch-vs-ssstik'));
+  assert.ok(ttHtml.includes('/blog/how-to-download-tiktok-video-without-watermark-free') && ttHtml.includes('/reelfetch-in-numbers'));
 });
 
 test('4 new direct-answer blog posts are built, in sitemap & blog index uniquely, with BlogPosting and 5-question FAQPage JSON-LD', () => {
@@ -749,12 +702,15 @@ test('consent versioned storage, pre-consent defaults, revocation, and gated GA4
   assert.equal(analytics.trackDownloadSuccess({ platform: 'facebook', consentChoice: 'accepted', win: mockWin }), true);
   assert.equal(analytics.trackDownloadSuccess({ platform: 'YouTube (yt-dlp)', consentChoice: 'accepted', win: mockWin }), true);
   assert.equal(analytics.trackDownloadSuccess({ platform: 'tiktok', consentChoice: 'accepted', win: mockWin }), true);
-  assert.equal(analytics.trackDownloadSuccess({ platform: 'instagram', consentChoice: 'accepted', win: mockWin }), false);
+  assert.equal(analytics.trackDownloadSuccess({ platform: 'instagram', consentChoice: 'accepted', win: mockWin }), true);
+  assert.equal(analytics.trackDownloadSuccess({ platform: 'x', consentChoice: 'accepted', win: mockWin }), true);
+  assert.equal(analytics.trackDownloadSuccess({ platform: 'pinterest', consentChoice: 'accepted', win: mockWin }), true);
+  assert.equal(analytics.trackDownloadSuccess({ platform: 'reddit', consentChoice: 'accepted', win: mockWin }), false);
 
   const downloadEvents = dlEntries().filter((e) => e[0] === 'event' && e[1] === 'download');
   assert.deepEqual(
     downloadEvents.map((e) => e[2]),
-    [{ platform: 'facebook' }, { platform: 'youtube' }, { platform: 'tiktok' }],
+    [{ platform: 'facebook' }, { platform: 'youtube' }, { platform: 'tiktok' }, { platform: 'instagram' }, { platform: 'x' }, { platform: 'pinterest' }],
   );
 
   // Switch back to Reject via Cookie Settings: immediately disables GA/Clarity and clears cookies
@@ -792,4 +748,295 @@ test('consent versioned storage, pre-consent defaults, revocation, and gated GA4
   const trackCallIdx = cardSource.indexOf('trackDownloadSuccess(');
   const catchIdx = cardSource.indexOf('} catch (error) {');
   assert.ok(downloadAwaitIdx > -1 && trackCallIdx > downloadAwaitIdx && trackCallIdx < catchIdx, 'trackDownloadSuccess must run only after await provider.download succeeds');
+});
+
+
+test('Instagram platform page and Instagram Reels blog guide are built, indexed, linked, and schema-valid', () => {
+  const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(locs.filter((u) => u === 'https://bestdownloader.site/platform/instagram').length, 1);
+  assert.equal(locs.filter((u) => u === 'https://bestdownloader.site/blog/how-to-download-instagram-reels-video-free').length, 1);
+
+  const igHtml = fs.readFileSync(path.join(root, '.next/server/app/platform/instagram.html'), 'utf8');
+  assert.ok(igHtml.includes('<title>Instagram Video Downloader | ReelFetch</title>'), 'Exact Instagram page title required');
+  assert.ok(igHtml.includes('https://bestdownloader.site/platform/instagram'), 'Instagram canonical required');
+  assert.ok(igHtml.includes('data-testid="input-video-url"'), 'Instagram platform page must render the working tool');
+  assert.ok(igHtml.includes('href="/blog/how-to-download-instagram-reels-video-free"'), 'Instagram page must link to Instagram blog guide');
+
+  const blogIndexHtml = fs.readFileSync(path.join(root, '.next/server/app/blog.html'), 'utf8');
+  assert.ok(blogIndexHtml.includes('/blog/how-to-download-instagram-reels-video-free'), 'Blog index must list Instagram guide');
+
+  const postHtml = fs.readFileSync(path.join(root, '.next/server/app/blog/how-to-download-instagram-reels-video-free.html'), 'utf8');
+  const decoded = postHtml.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"');
+  assert.ok(postHtml.includes('How to Download Instagram Reels Video Free (No Account) | ReelFetch'));
+  assert.ok(postHtml.includes('href="/platform/instagram"'));
+  const blogNodes = [];
+  const faqNodes = [];
+  for (const match of postHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    const parsed = JSON.parse(match[1]);
+    if (parsed['@type'] === 'BlogPosting') blogNodes.push(parsed);
+    if (parsed['@type'] === 'FAQPage') faqNodes.push(parsed);
+  }
+  assert.equal(blogNodes.length, 1);
+  assert.equal(faqNodes.length, 1);
+  assert.equal(faqNodes[0].mainEntity.length, 5);
+  for (const item of faqNodes[0].mainEntity) {
+    assert.ok(decoded.includes(item.name));
+    assert.ok(decoded.includes(item.acceptedAnswer.text));
+  }
+});
+
+
+test('X (Twitter) platform page and blog guide are built, indexed, linked, and schema-valid', () => {
+  const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(locs.filter((u) => u === 'https://bestdownloader.site/platform/x').length, 1);
+  assert.equal(locs.filter((u) => u === 'https://bestdownloader.site/blog/how-to-download-x-twitter-video-free').length, 1);
+
+  const xHtml = fs.readFileSync(path.join(root, '.next/server/app/platform/x.html'), 'utf8');
+  assert.ok(xHtml.includes('<title>X (Twitter) Video Downloader | ReelFetch</title>'), 'Exact X page title required');
+  assert.ok(xHtml.includes('https://bestdownloader.site/platform/x'), 'X canonical required');
+  assert.ok(xHtml.includes('data-testid="input-video-url"'), 'X platform page must render the working tool');
+  assert.ok(xHtml.includes('href="/blog/how-to-download-x-twitter-video-free"'), 'X page must link to X blog guide');
+
+  const blogIndexHtml = fs.readFileSync(path.join(root, '.next/server/app/blog.html'), 'utf8');
+  assert.ok(blogIndexHtml.includes('/blog/how-to-download-x-twitter-video-free'), 'Blog index must list X guide');
+
+  const postHtml = fs.readFileSync(path.join(root, '.next/server/app/blog/how-to-download-x-twitter-video-free.html'), 'utf8');
+  const decoded = postHtml.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"');
+  assert.ok(postHtml.includes('How to Download X (Twitter) Video Free (No Account) | ReelFetch'));
+  assert.ok(postHtml.includes('href="/platform/x"'));
+  const blogNodes = [];
+  const faqNodes = [];
+  for (const match of postHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    const parsed = JSON.parse(match[1]);
+    if (parsed['@type'] === 'BlogPosting') blogNodes.push(parsed);
+    if (parsed['@type'] === 'FAQPage') faqNodes.push(parsed);
+  }
+  assert.equal(blogNodes.length, 1);
+  assert.equal(faqNodes.length, 1);
+  assert.equal(faqNodes[0].mainEntity.length, 5);
+  for (const item of faqNodes[0].mainEntity) {
+    assert.ok(decoded.includes(item.name));
+    assert.ok(decoded.includes(item.acceptedAnswer.text));
+  }
+});
+
+
+test('Pinterest platform page and blog guide are built, indexed, linked, and schema-valid', () => {
+  const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(locs.filter((u) => u === 'https://bestdownloader.site/platform/pinterest').length, 1);
+  assert.equal(locs.filter((u) => u === 'https://bestdownloader.site/blog/how-to-download-pinterest-video-free').length, 1);
+
+  const pinHtml = fs.readFileSync(path.join(root, '.next/server/app/platform/pinterest.html'), 'utf8');
+  assert.ok(pinHtml.includes('<title>Pinterest Video Downloader | ReelFetch</title>'), 'Exact Pinterest page title required');
+  assert.ok(pinHtml.includes('https://bestdownloader.site/platform/pinterest'), 'Pinterest canonical required');
+  assert.ok(pinHtml.includes('data-testid="input-video-url"'), 'Pinterest platform page must render the working tool');
+  assert.ok(pinHtml.includes('href="/blog/how-to-download-pinterest-video-free"'), 'Pinterest page must link to Pinterest blog guide');
+
+  const blogIndexHtml = fs.readFileSync(path.join(root, '.next/server/app/blog.html'), 'utf8');
+  assert.ok(blogIndexHtml.includes('/blog/how-to-download-pinterest-video-free'), 'Blog index must list Pinterest guide');
+
+  const postHtml = fs.readFileSync(path.join(root, '.next/server/app/blog/how-to-download-pinterest-video-free.html'), 'utf8');
+  const decoded = postHtml.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"');
+  assert.ok(postHtml.includes('How to Download Pinterest Video Free (No Account) | ReelFetch'));
+  assert.ok(postHtml.includes('href="/platform/pinterest"'));
+  const blogNodes = [];
+  const faqNodes = [];
+  for (const match of postHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    const parsed = JSON.parse(match[1]);
+    if (parsed['@type'] === 'BlogPosting') blogNodes.push(parsed);
+    if (parsed['@type'] === 'FAQPage') faqNodes.push(parsed);
+  }
+  assert.equal(blogNodes.length, 1);
+  assert.equal(faqNodes.length, 1);
+  assert.equal(faqNodes[0].mainEntity.length, 5);
+  for (const item of faqNodes[0].mainEntity) {
+    assert.ok(decoded.includes(item.name));
+    assert.ok(decoded.includes(item.acceptedAnswer.text));
+  }
+});
+
+
+test('Reddit is hidden from cards, internal links, sitemap, and llms.txt, and /platform/reddit is noindex', () => {
+  const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
+  assert.doesNotMatch(sitemap, /\/platform\/reddit/);
+
+  const llms = fs.readFileSync(path.join(root, 'public/llms.txt'), 'utf8');
+  assert.doesNotMatch(llms, /reddit/i);
+  assert.doesNotMatch(llms, /coming soon/i);
+
+  const homeHtml = fs.readFileSync(path.join(root, '.next/server/app/index.html'), 'utf8');
+  assert.ok(!homeHtml.includes('link-platform-reddit'), 'Homepage must not render a Reddit platform card');
+  assert.ok(!homeHtml.includes('/platform/reddit'), 'Homepage must not link to /platform/reddit');
+  assert.ok(!/Coming Soon/i.test(homeHtml), 'Homepage must not promote Coming Soon');
+
+  const redditHtml = fs.readFileSync(path.join(root, '.next/server/app/platform/reddit.html'), 'utf8');
+  assert.match(redditHtml, /<meta name="robots" content="noindex,\s*follow"/i, '/platform/reddit must be noindex');
+  assert.ok(!redditHtml.includes('data-testid="input-video-url"'), '/platform/reddit must not render an active downloader form');
+
+  // Verify zero built HTML pages link to /platform/reddit
+  const appDir = path.join(root, '.next/server/app');
+  function walk(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith('.html')) {
+        const html = fs.readFileSync(full, 'utf8');
+        const rel = path.relative(appDir, full);
+        assert.ok(!html.includes('href="/platform/reddit"'), `Found hidden /platform/reddit link in ${rel}`);
+        if (rel !== 'platform/reddit.html') {
+          assert.ok(!/\breddit\b/i.test(html), `Found hidden platform name "Reddit" in indexable page ${rel}`);
+        }
+      }
+    }
+  }
+  walk(appDir);
+});
+
+
+test('AdSense trust signals: /dmca 301, expanded /copyright & /terms, permission notes, About editorial policy, reduced cross-promo, zero placeholders', () => {
+  const routesManifest = JSON.parse(fs.readFileSync(path.join(root, '.next/routes-manifest.json'), 'utf8'));
+  const dmcaRedirect = (routesManifest.redirects || []).find(
+    (r) => r.source === '/dmca' && r.destination === '/copyright' && r.statusCode === 301,
+  );
+  assert.ok(dmcaRedirect, 'Expected 301 redirect from /dmca to /copyright');
+
+  const copyrightHtml = fs.readFileSync(path.join(root, '.next/server/app/copyright.html'), 'utf8');
+  assert.ok(copyrightHtml.includes('dmca@reelfetch.com'), '/copyright must list dmca@reelfetch.com');
+  assert.ok(copyrightHtml.includes('good-faith belief'), '/copyright must specify good-faith notice statement');
+  assert.ok(copyrightHtml.includes('2 business days'), '/copyright must specify response timeframe');
+  assert.ok(copyrightHtml.includes('Repeat-Infringer'), '/copyright must include repeat-infringer/URL-blocking policy');
+
+  const termsHtml = fs.readFileSync(path.join(root, '.next/server/app/terms.html'), 'utf8');
+  assert.ok(termsHtml.includes('Own Content or Permission Only'), '/terms must include own-content/permission rule');
+  assert.ok(termsHtml.includes('Prohibited Uses'), '/terms must include prohibited uses');
+  assert.ok(termsHtml.includes('No Private or Login Bypass'), '/terms must include no private/login bypass rule');
+
+  const aboutHtml = fs.readFileSync(path.join(root, '.next/server/app/about.html'), 'utf8');
+  assert.ok(aboutHtml.includes('support@reelfetch.com') && aboutHtml.includes('contact@bestdownloader.site'), '/about must list both support emails');
+  assert.ok(aboutHtml.includes('Editorial Policy'), '/about must include Editorial Policy section');
+  assert.ok(aboutHtml.includes('bestdownloader.site'), '/about must explain bestdownloader.site relationship');
+
+  const homeHtml = fs.readFileSync(path.join(root, '.next/server/app/index.html'), 'utf8');
+  assert.ok(!homeHtml.includes('rf-ecosystem-section'), 'Large homepage EcosystemSection must be removed');
+  const installBtnSrc = fs.readFileSync(path.join(root, 'src/components/pwa/install-app-button.tsx'), 'utf8');
+  assert.ok(!installBtnSrc.includes('>Installed<'), 'Confusing Installed label must be removed');
+
+  for (const slug of ['facebook', 'youtube', 'tiktok', 'instagram', 'x', 'pinterest']) {
+    const html = fs.readFileSync(path.join(root, `.next/server/app/platform/${slug}.html`), 'utf8');
+    assert.ok(html.includes('Permission reminder:'), `Missing permission note on /platform/${slug}`);
+  }
+
+  // Verify zero placeholder text and zero links to noindexed /reelfetch-vs-* across all built HTML pages
+  const appDir = path.join(root, '.next/server/app');
+  function walk(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith('.html')) {
+        const html = fs.readFileSync(full, 'utf8');
+        const rel = path.relative(appDir, full);
+        assert.ok(!/Check SnapSave|Check SSSTik|Check SaveFrom|Check site/i.test(html), `Placeholder text found in ${rel}`);
+        assert.ok(!/href="\/reelfetch-vs-/i.test(html), `Found internal link to noindexed /reelfetch-vs-* in ${rel}`);
+      }
+    }
+  }
+  walk(appDir);
+});
+
+
+test('deepened content: distinct platform sections, deduplicated FAQs, blog images/bylines/author bio, and selective sitemap lastmod', () => {
+  const platforms = JSON.parse(fs.readFileSync(path.join(root, 'src/data/platforms.json'), 'utf8')).platforms;
+  const activePlatforms = platforms.filter((p) => p.status === 'Available');
+  assert.equal(activePlatforms.length, 6);
+
+  // 1. Platform pages have unique deep sections + Last tested note
+  const seenQuality = new Set();
+  const seenDirect = new Set();
+  for (const p of activePlatforms) {
+    assert.ok(p.lastTested && p.lastTested.includes('December 20, 2026'), `${p.id} missing dated lastTested`);
+    assert.ok(Array.isArray(p.supportedFormats) && p.supportedFormats.length >= 2, `${p.id} missing supportedFormats`);
+    assert.ok(p.qualityBehavior && p.qualityBehavior.length >= 120, `${p.id} missing qualityBehavior`);
+    assert.ok(!seenQuality.has(p.qualityBehavior), `Duplicate qualityBehavior on ${p.id}`);
+    seenQuality.add(p.qualityBehavior);
+    assert.ok(p.directAnswer && !seenDirect.has(p.directAnswer), `Duplicate directAnswer on ${p.id}`);
+    seenDirect.add(p.directAnswer);
+    assert.ok(Array.isArray(p.commonErrors) && p.commonErrors.length >= 3, `${p.id} missing commonErrors`);
+    assert.ok(Array.isArray(p.deviceNotes) && p.deviceNotes.length === 3, `${p.id} missing Android/iPhone/Desktop deviceNotes`);
+    assert.ok(Array.isArray(p.limitations) && p.limitations.length >= 3, `${p.id} missing limitations`);
+
+    const html = fs.readFileSync(path.join(root, `.next/server/app/platform/${p.id}.html`), 'utf8');
+    assert.ok(html.includes('data-testid="platform-last-tested"'), `Missing Last tested note on /platform/${p.id}`);
+    assert.ok(html.includes('rf-platform-device-grid'), `Missing device notes grid on /platform/${p.id}`);
+    assert.ok(html.includes('rf-compare-table'), `Missing link formats/errors tables on /platform/${p.id}`);
+  }
+
+  // 2. Zero duplicated identical FAQ questions across homepage, /faq, and all 6 platform pages
+  const extractFaqQuestions = (htmlPath) => {
+    const html = fs.readFileSync(htmlPath, 'utf8');
+    const questions = [];
+    for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      const parsed = JSON.parse(m[1]);
+      const nodes = Array.isArray(parsed['@graph']) ? parsed['@graph'] : [parsed];
+      for (const n of nodes) {
+        if (n['@type'] === 'FAQPage' && Array.isArray(n.mainEntity)) {
+          for (const q of n.mainEntity) questions.push(q.name.trim().toLowerCase());
+        }
+      }
+    }
+    return questions;
+  };
+
+  const homeQs = extractFaqQuestions(path.join(root, '.next/server/app/index.html'));
+  const faqPageQs = extractFaqQuestions(path.join(root, '.next/server/app/faq.html'));
+  assert.equal(homeQs.length, 5, 'Expected 5 quick FAQ items on homepage');
+  assert.equal(faqPageQs.length, 10, 'Expected 10 distinct FAQ items on /faq');
+
+  const allSiteQs = [...homeQs, ...faqPageQs];
+  for (const p of activePlatforms) {
+    allSiteQs.push(...extractFaqQuestions(path.join(root, `.next/server/app/platform/${p.id}.html`)));
+  }
+  assert.equal(allSiteQs.length, new Set(allSiteQs).size, 'Found duplicated identical FAQ question across homepage, /faq, or platform pages');
+
+  // 3. Blog index + all 15 blog posts have author, published+updated dates, author bio linking /about, and local existing images with alt
+  const blogIndexHtml = fs.readFileSync(path.join(root, '.next/server/app/blog.html'), 'utf8');
+  assert.ok(blogIndexHtml.includes('Md. Sazidul islam'), '/blog index missing author name');
+  assert.ok(blogIndexHtml.includes('rf-blog-card-thumb'), '/blog index missing card images');
+
+  const blogDir = path.join(root, '.next/server/app/blog');
+  const blogFiles = fs.readdirSync(blogDir).filter((f) => f.endsWith('.html'));
+  assert.equal(blogFiles.length, 15, `Expected 15 built blog posts, found ${blogFiles.length}`);
+
+  for (const file of blogFiles) {
+    const html = fs.readFileSync(path.join(blogDir, file), 'utf8');
+    assert.ok(html.includes('Md. Sazidul islam'), `Missing author name in blog/${file}`);
+    assert.ok(html.includes('Published ') && html.includes('Updated '), `Missing Published + Updated dates in blog/${file}`);
+    assert.ok(html.includes('rf-author-bio-box') && html.includes('href="/about"'), `Missing Author Bio box linking /about in blog/${file}`);
+    assert.ok(html.includes('rf-article-hero-figure'), `Missing hero image figure in blog/${file}`);
+
+    const imgMatch = html.match(/<figure class="rf-article-hero-figure"><img[^>]*src="([^"]+)"[^>]*alt="([^"]+)"/);
+    assert.ok(imgMatch, `Missing hero <img> with src and alt in blog/${file}`);
+    assert.ok(imgMatch[1].startsWith('/blog/'), `Blog hero image must be local under /blog/, got ${imgMatch[1]}`);
+    assert.ok(imgMatch[2].trim().length >= 20, `Blog hero image alt text too short in blog/${file}`);
+    assert.ok(fs.existsSync(path.join(root, 'public', imgMatch[1].slice(1))), `Broken blog image asset: ${imgMatch[1]}`);
+
+    const blogLdMatch = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map((m) => JSON.parse(m[1]))
+      .find((n) => n['@type'] === 'BlogPosting');
+    assert.ok(blogLdMatch && typeof blogLdMatch.image === 'string' && blogLdMatch.image.startsWith('https://bestdownloader.site/blog/'), `Missing BlogPosting.image in blog/${file}`);
+  }
+
+  // 4. Selective sitemap lastmod: untouched routes keep prior dates, changed routes show 2026-12-20
+  const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
+  const lastmodByUrl = Object.fromEntries(
+    [...sitemap.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1], m[2]]),
+  );
+  assert.equal(lastmodByUrl['https://bestdownloader.site/contact'], '2026-11-23', '/contact should remain at 2026-11-23');
+  assert.equal(lastmodByUrl['https://bestdownloader.site/privacy'], '2026-12-20', 'Updated /privacy should have 2026-12-20');
+  assert.equal(lastmodByUrl['https://bestdownloader.site/blog/guide-to-cross-platform-video-archiving'], '2026-11-01', 'Unchanged older blog post should keep 2026-11-01');
+  assert.equal(lastmodByUrl['https://bestdownloader.site/faq'], '2026-12-20', 'Updated /faq should have 2026-12-20');
+  assert.equal(lastmodByUrl['https://bestdownloader.site/platform/facebook'], '2026-12-20', 'Updated /platform/facebook should have 2026-12-20');
+  assert.equal(lastmodByUrl['https://bestdownloader.site/blog/how-to-download-facebook-reels-video-free'], '2026-12-20', 'Rewritten FB Reels guide should have 2026-12-20');
 });

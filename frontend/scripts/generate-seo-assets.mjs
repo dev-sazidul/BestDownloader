@@ -16,10 +16,21 @@ try {
   const { blogs } = await import('../src/data/blogs.ts');
   blogEntries = blogs.map((b) => ({ slug: b.slug, lastmod: b.updatedAt || b.publishedAt || '2026-11-23' }));
 } catch (err) {
-  // Fallback: extract slugs via regex if TS loader fails
+  // Fallback: extract slug + updatedAt/publishedAt per post block if TS loader fails
   const blogsContent = await readFile(path.join(projectRoot, 'src/data/blogs.ts'), 'utf8');
-  const matches = [...blogsContent.matchAll(/slug:\s*['"]([^'"]+)['"]/g)];
-  blogEntries = matches.map((m) => ({ slug: m[1], lastmod: '2026-11-23' }));
+  const blocks = blogsContent.split(/\n  \{\n    slug:\s*/).slice(1);
+  blogEntries = blocks
+    .map((block) => {
+      const slugMatch = block.match(/^['"]([^'"]+)['"]/);
+      if (!slugMatch) return null;
+      const updatedMatch = block.match(/updatedAt:\s*['"]([^'"]+)['"]/);
+      const publishedMatch = block.match(/publishedAt:\s*['"]([^'"]+)['"]/);
+      return {
+        slug: slugMatch[1],
+        lastmod: updatedMatch?.[1] || publishedMatch?.[1] || '2026-11-23',
+      };
+    })
+    .filter(Boolean);
 }
 
 const DEFAULT_ORIGIN = 'https://bestdownloader.site';
@@ -47,25 +58,28 @@ function escapeXml(value) {
 }
 
 const CORE_LASTMOD = '2026-11-23';
+const CONTENT_UPDATE_DATE = '2026-12-20';
 const origin = getSiteOrigin();
 const publicRoutes = [
-  { path: '/', priority: '1.0', changefreq: 'weekly', lastmod: CORE_LASTMOD },
-  { path: '/blog', priority: '0.8', changefreq: 'weekly', lastmod: CORE_LASTMOD },
-  { path: '/about', priority: '0.6', changefreq: 'monthly', lastmod: CORE_LASTMOD },
-  { path: '/faq', priority: '0.8', changefreq: 'monthly', lastmod: CORE_LASTMOD },
+  { path: '/', priority: '1.0', changefreq: 'weekly', lastmod: CONTENT_UPDATE_DATE },
+  { path: '/blog', priority: '0.8', changefreq: 'weekly', lastmod: CONTENT_UPDATE_DATE },
+  { path: '/about', priority: '0.6', changefreq: 'monthly', lastmod: CONTENT_UPDATE_DATE },
+  { path: '/faq', priority: '0.8', changefreq: 'monthly', lastmod: CONTENT_UPDATE_DATE },
   { path: '/contact', priority: '0.4', changefreq: 'yearly', lastmod: CORE_LASTMOD },
-  { path: '/privacy', priority: '0.3', changefreq: 'yearly', lastmod: CORE_LASTMOD },
-  { path: '/terms', priority: '0.3', changefreq: 'yearly', lastmod: CORE_LASTMOD },
-  { path: '/copyright', priority: '0.3', changefreq: 'yearly', lastmod: CORE_LASTMOD },
-  { path: '/reelfetch-vs-snapsave', priority: '0.7', changefreq: 'monthly', lastmod: '2026-12-17' },
-  { path: '/reelfetch-vs-ssstik', priority: '0.7', changefreq: 'monthly', lastmod: '2026-12-17' },
-  { path: '/reelfetch-vs-savefrom', priority: '0.7', changefreq: 'monthly', lastmod: '2026-12-17' },
-  { path: '/best-free-video-downloader-online', priority: '0.7', changefreq: 'monthly', lastmod: '2026-12-17' },
-  { path: '/reelfetch-in-numbers', priority: '0.7', changefreq: 'monthly', lastmod: '2026-12-17' },
+  { path: '/privacy', priority: '0.3', changefreq: 'yearly', lastmod: CONTENT_UPDATE_DATE },
+  { path: '/terms', priority: '0.3', changefreq: 'yearly', lastmod: CONTENT_UPDATE_DATE },
+  { path: '/copyright', priority: '0.3', changefreq: 'yearly', lastmod: CONTENT_UPDATE_DATE },
+  { path: '/best-free-video-downloader-online', priority: '0.7', changefreq: 'monthly', lastmod: CONTENT_UPDATE_DATE },
+  { path: '/reelfetch-in-numbers', priority: '0.7', changefreq: 'monthly', lastmod: CONTENT_UPDATE_DATE },
   ...blogEntries.map(({ slug, lastmod }) => ({ path: `/blog/${slug}`, priority: '0.7', changefreq: 'monthly', lastmod })),
   ...registry.platforms
     .filter((platform) => platform.status === 'Available')
-    .map((platform) => ({ path: `/platform/${platform.id}`, priority: '0.7', changefreq: 'monthly', lastmod: CORE_LASTMOD })),
+    .map((platform) => ({
+      path: `/platform/${platform.id}`,
+      priority: '0.7',
+      changefreq: 'monthly',
+      lastmod: CONTENT_UPDATE_DATE,
+    })),
 ];
 
 const sitemapUrls = publicRoutes

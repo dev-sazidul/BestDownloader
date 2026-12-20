@@ -13,7 +13,7 @@ export type PageMetadata = {
 const staticPageMetadata: Record<string, PageMetadata> = {
   '/': {
     title: 'Online Video Downloader for Reels & Shorts | ReelFetch',
-    description: 'Paste a public Facebook, YouTube, or TikTok link. ReelFetch lists the download qualities that source actually returns.',
+    description: 'Paste a public Facebook, YouTube, TikTok, Instagram, X (Twitter), or Pinterest link. ReelFetch lists the download qualities that source actually returns.',
     robots: 'index,follow',
   },
   '/about': {
@@ -23,7 +23,7 @@ const staticPageMetadata: Record<string, PageMetadata> = {
   },
   '/faq': {
     title: 'Video Downloader FAQ | ReelFetch',
-    description: 'Answers about public YouTube, Instagram, TikTok, and Facebook links, saved file location, quality limits, copyright, and what ReelFetch does not download.',
+    description: 'Answers about public Facebook, YouTube, TikTok, Instagram, X (Twitter), and Pinterest links, saved file location, quality limits, copyright, and what ReelFetch does not download.',
     robots: 'index,follow',
   },
   '/contact': {
@@ -52,28 +52,28 @@ const staticPageMetadata: Record<string, PageMetadata> = {
     robots: 'index,follow',
   },
   '/reelfetch-vs-snapsave': {
-    title: 'ReelFetch vs SnapSave: Which Free Video Downloader Is Better? | ReelFetch',
-    description: 'Compare ReelFetch and SnapSave side by side on price, supported platforms (Facebook, YouTube, TikTok, Instagram), video quality, watermarks, and privacy.',
-    robots: 'index,follow',
+    title: 'ReelFetch vs SnapSave: Key Facts | ReelFetch',
+    description: 'Verified, first-hand facts about ReelFetch compared neutrally against SnapSave as a browser video downloader.',
+    robots: 'noindex,follow',
   },
   '/reelfetch-vs-ssstik': {
-    title: 'ReelFetch vs SSSTik: TikTok Downloader Comparison | ReelFetch',
-    description: 'Compare ReelFetch and SSSTik side by side for TikTok downloads, multi-platform support (TikTok, Facebook, YouTube), video quality, watermarks, and privacy.',
-    robots: 'index,follow',
+    title: 'ReelFetch vs SSSTik: Key Facts | ReelFetch',
+    description: 'Verified, first-hand facts about ReelFetch compared neutrally against SSSTik for public video downloads.',
+    robots: 'noindex,follow',
   },
   '/reelfetch-vs-savefrom': {
-    title: 'ReelFetch vs SaveFrom: Free Video Downloader Comparison | ReelFetch',
-    description: 'Compare ReelFetch and SaveFrom side by side on price, supported platforms (Facebook, YouTube, TikTok, Instagram), browser extensions, quality, and privacy.',
-    robots: 'index,follow',
+    title: 'ReelFetch vs SaveFrom: Key Facts | ReelFetch',
+    description: 'Verified, first-hand facts about ReelFetch compared neutrally against SaveFrom as a web video downloader.',
+    robots: 'noindex,follow',
   },
   '/best-free-video-downloader-online': {
-    title: 'Best Free Video Downloader Online (No Account) | ReelFetch',
-    description: 'Honest shortlist of free online video downloaders with no account required, comparing ReelFetch, SnapSave, SSSTik, SaveFrom, and 4K Video Downloader.',
+    title: 'How to Choose a Free Online Video Downloader (No Account) | ReelFetch',
+    description: 'Practical, dated guide to choosing a safe free online video downloader: privacy checks, real quality limits, browser vs. desktop trade-offs, and ReelFetch verified capabilities.',
     robots: 'index,follow',
   },
   '/reelfetch-in-numbers': {
-    title: 'ReelFetch in Numbers: Free Video Downloader Facts | ReelFetch',
-    description: 'Verified facts about ReelFetch by FutureSolutionAI: pricing, supported platforms (Facebook, YouTube, TikTok), quality policy, file limits, privacy, and official directory listings.',
+    title: 'ReelFetch in Numbers: Verified Technical Facts | ReelFetch',
+    description: 'Checkable technical specifications for ReelFetch (bestdownloader.site): 6 verified public platforms, 512 MB file cap, 10-minute lookup TTL, and privacy boundaries.',
     robots: 'index,follow',
   },
 };

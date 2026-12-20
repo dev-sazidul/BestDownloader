@@ -6,23 +6,24 @@ export function PlatformStatusBadge({ status }: { status: PlatformStatus }) {
 }
 
 export function PlatformGrid() {
+  const visiblePlatforms = platformRegistry.filter(({ id }) => getPlatformStatus(id) === 'Available');
   return (
     <section className="rf-section rf-section-tint" id="platforms" aria-labelledby="platforms-heading">
       <div className="rf-container">
         <div className="rf-section-heading">
           <span className="rf-eyebrow">Supported Platforms</span>
-          <h2 id="platforms-heading">Available platforms and upcoming guides.</h2>
-          <p>Facebook, YouTube, and TikTok are available now. Instagram, X, Pinterest, and Reddit are Coming Soon.</p>
+          <h2 id="platforms-heading">Supported public video platforms.</h2>
+          <p>Facebook, YouTube, TikTok, Instagram, X, and Pinterest are available now for public video downloads.</p>
         </div>
         <div className="rf-platform-grid">
-          {platformRegistry.map(({ id, name, Icon }) => {
+          {visiblePlatforms.map(({ id, name, Icon }) => {
             const status = getPlatformStatus(id);
             return (
               <Link className="rf-platform-card" href={`/platform/${id}`} key={id} data-testid={`link-platform-${id}`}>
                 <span className="rf-platform-card-icon" aria-hidden="true"><Icon size={21} /></span>
                 <span className="rf-platform-card-title">{name}</span>
                 <PlatformStatusBadge status={status} />
-                <span className="rf-platform-card-note">{status === 'Available' ? 'Public videos · Guide' : 'Coming Soon · Guide'}</span>
+                <span className="rf-platform-card-note">Public videos · Guide</span>
               </Link>
             );
           })}

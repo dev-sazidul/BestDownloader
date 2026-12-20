@@ -17,6 +17,9 @@ from app.providers.ytdlp_provider import (
     extract_qualities_from_info,
     map_ytdlp_error,
     safe_attachment_filename,
+    validate_instagram_url,
+    validate_pinterest_url,
+    validate_x_url,
 )
 from app.videos.service import VideosService
 from tests.helpers import config, run
@@ -293,3 +296,296 @@ def test_ytdlp_youtube_bot_block_retries_with_fallback_client():
     assert lookup.title == 'Me at the zoo'
     assert len(calls) == 2
     assert 'youtube:player_client=mweb,web_safari' in calls[1]
+
+
+
+def test_validate_instagram_url_accepts_public_video_paths_and_rejects_invalid():
+    for valid in (
+        'https://www.instagram.com/reel/Chunk8-jurw/',
+        'https://www.instagram.com/reels/Cop84x6u7CP/',
+        'https://instagram.com/p/aye83DjauH/?utm_source=ig_web',
+        'https://www.instagram.com/tv/aye83DjauH/',
+        'https://www.instagram.com/some_creator/reel/CWqAgUZgCku/',
+    ):
+        validate_instagram_url(urlsplit(valid))
+
+    with pytest.raises(ApiError) as stories_exc:
+        validate_instagram_url(urlsplit('https://www.instagram.com/stories/instagram/1234567890/'))
+    assert stories_exc.value.status_code == 403
+    assert stories_exc.value.code == 'LOGIN_REQUIRED'
+
+    with pytest.raises(ApiError) as audio_exc:
+        validate_instagram_url(urlsplit('https://www.instagram.com/reels/audio/123456789/'))
+    assert audio_exc.value.status_code == 422
+    assert audio_exc.value.code == 'UNSUPPORTED_LINK'
+
+    with pytest.raises(ApiError) as share_exc:
+        validate_instagram_url(urlsplit('https://www.instagram.com/share/reel/abc12345/'))
+    assert share_exc.value.status_code == 422
+    assert share_exc.value.code == 'UNSUPPORTED_LINK'
+
+    for invalid in (
+        'https://www.instagram.com/',
+        'https://www.instagram.com/instagram/',
+        'https://www.instagram.com/reel/',
+        'https://www.instagram.com/explore/',
+    ):
+        with pytest.raises(ApiError) as inv_exc:
+            validate_instagram_url(urlsplit(invalid))
+        assert inv_exc.value.status_code == 400
+        assert inv_exc.value.code == 'INVALID_URL'
+
+
+def test_instagram_error_mapping_and_lookup_shapes():
+    rate_err = map_ytdlp_error('ERROR: [Instagram] abc: HTTP Error 429: Too Many Requests / Please wait a few minutes', platform='instagram')
+    assert rate_err.status_code == 503
+    assert rate_err.code == 'PROVIDER_UNAVAILABLE'
+    assert 'Instagram' in rate_err.message
+
+    photo_err = map_ytdlp_error('ERROR: [Instagram] BsOGulcndj-: There is no video in this post', platform='instagram')
+    assert photo_err.status_code == 422
+    assert photo_err.code == 'VIDEO_NOT_AVAILABLE'
+    assert 'photo-only' in photo_err.message
+
+    empty_err = map_ytdlp_error('ERROR: [Instagram] xyz: Instagram sent an empty media response. Use --cookies', platform='instagram')
+    assert empty_err.status_code == 403
+    assert empty_err.code == 'LOGIN_REQUIRED'
+
+    deleted_err = map_ytdlp_error('ERROR: [Instagram] xyz: HTTP Error 404: Not Found', platform='instagram')
+    assert deleted_err.status_code == 404
+    assert deleted_err.code == 'VIDEO_NOT_FOUND'
+
+    unsupported_err = map_ytdlp_error('ERROR: Unsupported URL: https://www.instagram.com/foo', platform='instagram')
+    assert unsupported_err.status_code == 422
+    assert unsupported_err.code == 'UNSUPPORTED_LINK'
+
+    app_cfg = config(enable_yt_dlp=True)
+    provider = YtDlpVideoProvider(app_cfg)
+
+    # Trimmed title/caption + real qualities on Reel
+    reel_info = {
+        'id': 'Chunk8-jurw',
+        'title': '  Video   by instagram \n ',
+        'description': '  Caption line 1\nCaption line 2  ',
+        'thumbnail': 'https://scontent.cdninstagram.com/v/thumb.jpg',
+        'duration': 19.0,
+        'ext': 'mp4',
+        'formats': [
+            {'width': 720, 'height': 1280, 'vcodec': 'avc1', 'filesize': 2_400_000},
+            {'width': 480, 'height': 854, 'vcodec': 'avc1', 'filesize': 1_100_000},
+        ],
+    }
+    with patch.object(provider, '_run_subprocess', new=AsyncMock(return_value=(json.dumps(reel_info).encode(), b''))):
+        res = run(provider.lookup(urlsplit('https://www.instagram.com/reel/Chunk8-jurw/')))
+    assert res.platform == 'instagram'
+    assert res.title == 'Video by instagram'
+    assert res.description == 'Caption line 1\nCaption line 2'
+    assert res.thumbnail_url == 'https://scontent.cdninstagram.com/v/thumb.jpg'
+    assert [q.id for q in res.qualities] == ['1280p', '854p']
+    assert res.qualities[0].file_size_bytes == 2_400_000
+
+    # Carousel post with a video entry picks the video entry cleanly
+    carousel_info = {
+        '_type': 'playlist',
+        'id': 'BQ0eAlwhDrw',
+        'title': 'Post by instagram',
+        'entries': [
+            {'id': 'img1', 'ext': 'jpg', 'formats': []},
+            {
+                'id': 'vid2',
+                'ext': 'mp4',
+                'thumbnail': 'https://scontent.cdninstagram.com/v/vid2.jpg',
+                'formats': [{'width': 640, 'height': 640, 'vcodec': 'avc1', 'filesize': 900_000}],
+            },
+        ],
+    }
+    with patch.object(provider, '_run_subprocess', new=AsyncMock(return_value=(json.dumps(carousel_info).encode(), b''))):
+        cres = run(provider.lookup(urlsplit('https://www.instagram.com/p/BQ0eAlwhDrw/')))
+    assert cres.platform == 'instagram'
+    assert cres.title == 'Post by instagram'
+    assert cres.thumbnail_url == 'https://scontent.cdninstagram.com/v/vid2.jpg'
+    assert [q.id for q in cres.qualities] == ['640p']
+
+    # Photo-only carousel fails honestly
+    photo_carousel = {
+        '_type': 'playlist',
+        'id': 'photo123',
+        'entries': [{'id': 'img1', 'ext': 'jpg', 'formats': []}],
+    }
+    with patch.object(provider, '_run_subprocess', new=AsyncMock(return_value=(json.dumps(photo_carousel).encode(), b''))):
+        with pytest.raises(ApiError) as photo_exc:
+            run(provider.lookup(urlsplit('https://www.instagram.com/p/photo12345/')))
+    assert photo_exc.value.status_code == 422
+    assert photo_exc.value.code == 'VIDEO_NOT_AVAILABLE'
+
+
+
+def test_validate_x_url_accepts_status_paths_and_rejects_invalid():
+    for valid in (
+        'https://x.com/SpaceX/status/2077785645645209727',
+        'https://twitter.com/BrooklynNets/status/1349794411333394432?s=20',
+        'https://mobile.twitter.com/BrooklynNets/status/1349794411333394432/video/1',
+        'https://x.com/i/web/status/1349794411333394432',
+        'https://x.com/i/status/1349794411333394432',
+        'https://twitter.com/user/statuses/1349794411333394432',
+    ):
+        validate_x_url(urlsplit(valid))
+
+    for unsupported in (
+        'https://x.com/i/spaces/1abc234',
+        'https://twitter.com/i/broadcasts/1xyz999',
+    ):
+        with pytest.raises(ApiError) as unsup_exc:
+            validate_x_url(urlsplit(unsupported))
+        assert unsup_exc.value.status_code == 422
+        assert unsup_exc.value.code == 'UNSUPPORTED_LINK'
+
+    for invalid in (
+        'https://x.com/',
+        'https://x.com/SpaceX',
+        'https://x.com/SpaceX/status/',
+        'https://x.com/SpaceX/status/notanumber',
+        'https://x.com/x/status/9999999999999999999',
+        'https://x.com/explore',
+    ):
+        with pytest.raises(ApiError) as inv_exc:
+            validate_x_url(urlsplit(invalid))
+        assert inv_exc.value.status_code == 400
+        assert inv_exc.value.code == 'INVALID_URL'
+
+
+def test_x_error_mapping_and_lookup_shapes():
+    no_vid = map_ytdlp_error('ERROR: [twitter] 20: No video could be found in this tweet', platform='x')
+    assert no_vid.status_code == 422
+    assert no_vid.code == 'VIDEO_NOT_AVAILABLE'
+    assert 'X (Twitter)' in no_vid.message
+
+    protected = map_ytdlp_error('ERROR: [twitter] 123: You are not authorized to view this protected tweet', platform='x')
+    assert protected.status_code == 403
+    assert protected.code == 'LOGIN_REQUIRED'
+
+    nsfw = map_ytdlp_error('ERROR: [twitter] 123: NSFW tweet requires authentication', platform='x')
+    assert nsfw.status_code == 403
+    assert nsfw.code == 'LOGIN_REQUIRED'
+
+    deleted = map_ytdlp_error('ERROR: [twitter] 123: Requested tweet is unavailable', platform='x')
+    assert deleted.status_code == 404
+    assert deleted.code == 'VIDEO_NOT_FOUND'
+
+    guest_block = map_ytdlp_error('ERROR: [twitter] 123: Could not retrieve guest token', platform='x')
+    assert guest_block.status_code == 503
+    assert guest_block.code == 'PROVIDER_BLOCKED'
+    assert 'X (Twitter)' in guest_block.message
+
+    rate_limit = map_ytdlp_error('ERROR: [twitter] 123: HTTP Error 429: Too Many Requests', platform='x')
+    assert rate_limit.status_code == 503
+    assert rate_limit.code == 'PROVIDER_UNAVAILABLE'
+    assert 'X (Twitter)' in rate_limit.message
+
+    # Ensure 'webpage' does not falsely trigger age-restriction 403
+    webpage_err = map_ytdlp_error('ERROR: [twitter:amplify] 1: Unable to download webpage: HTTP Error 500: Domain Not Found', platform='x')
+    assert webpage_err.status_code == 404
+
+    app_cfg = config(enable_yt_dlp=True)
+    provider = YtDlpVideoProvider(app_cfg)
+    x_info = {
+        'id': '1623274794488659969',
+        'title': '  Creator - Sample X Clip \n ',
+        'description': '  Sample tweet body  ',
+        'thumbnail': 'https://pbs.twimg.com/ext_tw_video_thumb/1623274794488659969/pu/img/thumb.jpg',
+        'duration': 8.033,
+        'ext': 'mp4',
+        'formats': [
+            {'width': 720, 'height': 1278, 'vcodec': 'avc1', 'filesize': 2_184_975},
+            {'width': 480, 'height': 852, 'vcodec': 'avc1', 'filesize': 953_918},
+            {'width': 320, 'height': 568, 'vcodec': 'avc1', 'filesize': 634_607},
+        ],
+    }
+    with patch.object(provider, '_run_subprocess', new=AsyncMock(return_value=(json.dumps(x_info).encode(), b''))):
+        res = run(provider.lookup(urlsplit('https://x.com/creator/status/1623739803874349067')))
+    assert res.platform == 'x'
+    assert res.title == 'Creator - Sample X Clip'
+    assert res.description == 'Sample tweet body'
+    assert res.thumbnail_url == 'https://pbs.twimg.com/ext_tw_video_thumb/1623274794488659969/pu/img/thumb.jpg'
+    assert [q.id for q in res.qualities] == ['1278p', '852p', '568p']
+    assert res.qualities[0].file_size_bytes == 2_184_975
+
+
+
+def test_validate_pinterest_url_accepts_pin_paths_and_rejects_invalid_and_short_links():
+    for valid in (
+        'https://www.pinterest.com/pin/664281013778109217/',
+        'https://pinterest.com/pin/1084663891475263837/',
+        'https://co.pinterest.com/pin/824721750502199491/',
+        'https://pinterest.com/pin/dive-into-serenity-video--2885187256207927',
+    ):
+        validate_pinterest_url(urlsplit(valid))
+
+    with pytest.raises(ApiError) as short_exc:
+        validate_pinterest_url(urlsplit('https://pin.it/abc1234'))
+    assert short_exc.value.status_code == 422
+    assert short_exc.value.code == 'UNSUPPORTED_LINK'
+
+    for invalid in (
+        'https://www.pinterest.com/',
+        'https://www.pinterest.com/pinterest/',
+        'https://www.pinterest.com/pin/',
+        'https://www.pinterest.com/pin/notanumber/',
+        'https://www.pinterest.com/user/my-board/',
+    ):
+        with pytest.raises(ApiError) as inv_exc:
+            validate_pinterest_url(urlsplit(invalid))
+        assert inv_exc.value.status_code == 400
+        assert inv_exc.value.code == 'INVALID_URL'
+
+
+def test_pinterest_error_mapping_and_lookup_shapes():
+    img_only = map_ytdlp_error('ERROR: [Pinterest] 99360735500167749: No video formats found!', platform='pinterest')
+    assert img_only.status_code == 422
+    assert img_only.code == 'VIDEO_NOT_AVAILABLE'
+    assert 'image-only' in img_only.message
+
+    deleted = map_ytdlp_error('ERROR: [Pinterest] 999: Unable to download JSON metadata: HTTP Error 404: Not Found', platform='pinterest')
+    assert deleted.status_code == 404
+    assert deleted.code == 'VIDEO_NOT_FOUND'
+
+    private_err = map_ytdlp_error('ERROR: [Pinterest] 123: HTTP Error 401: Unauthorized', platform='pinterest')
+    assert private_err.status_code == 403
+    assert private_err.code == 'LOGIN_REQUIRED'
+
+    rate_err = map_ytdlp_error('ERROR: [Pinterest] 123: HTTP Error 429: Too Many Requests', platform='pinterest')
+    assert rate_err.status_code == 503
+    assert rate_err.code == 'PROVIDER_UNAVAILABLE'
+    assert 'Pinterest' in rate_err.message
+
+    app_cfg = config(enable_yt_dlp=True)
+    provider = YtDlpVideoProvider(app_cfg)
+    pin_info = {
+        'id': '664281013778109217',
+        'title': '  Origami   Craft \n ',
+        'description': '  Step-by-step origami video pin  ',
+        'thumbnail': 'https://i.pinimg.com/originals/thumb.jpg',
+        'duration': 57.7,
+        'ext': 'mp4',
+        'formats': [
+            {'width': 1080, 'height': 1920, 'vcodec': 'avc1', 'filesize': 18_403_864},
+            {'width': 720, 'height': 1280, 'vcodec': 'avc1', 'filesize': 9_200_000},
+            {'width': 360, 'height': 640, 'vcodec': 'avc1', 'filesize': 3_100_000},
+        ],
+    }
+    with patch.object(provider, '_run_subprocess', new=AsyncMock(return_value=(json.dumps(pin_info).encode(), b''))):
+        res = run(provider.lookup(urlsplit('https://www.pinterest.com/pin/664281013778109217/')))
+    assert res.platform == 'pinterest'
+    assert res.title == 'Origami Craft'
+    assert res.description == 'Step-by-step origami video pin'
+    assert res.thumbnail_url == 'https://i.pinimg.com/originals/thumb.jpg'
+    assert [q.id for q in res.qualities] == ['1920p', '1280p', '640p']
+    assert res.qualities[0].file_size_bytes == 18_403_864
+
+
+
+def test_reddit_is_disabled_in_supported_hosts_and_health():
+    from app.providers.ytdlp_provider import SUPPORTED_HOSTS
+
+    assert 'reddit.com' not in SUPPORTED_HOSTS
+    assert 'redd.it' not in SUPPORTED_HOSTS

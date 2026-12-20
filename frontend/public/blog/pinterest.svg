@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="ReelFetch Pinterest Video Pins Guide">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2b1219"/>
+      <stop offset="100%" stop-color="#881337"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1040" cy="115" r="225" fill="#fb7185" opacity="0.16"/>
+  <circle cx="145" cy="560" r="185" fill="#fda4af" opacity="0.12"/>
+  <rect x="72" y="64" width="230" height="40" rx="20" fill="#ffffff" fill-opacity="0.14"/>
+  <text x="187" y="90" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700" fill="#ffe4e6" text-anchor="middle" letter-spacing="1.2">REELFETCH GUIDE</text>
+  <text x="72" y="215" font-family="Georgia, serif" font-size="56" font-weight="700" fill="#ffffff">Pinterest Video Pins</text>
+  <text x="72" y="282" font-family="Georgia, serif" font-size="56" font-weight="700" fill="#fecdd3">&amp; Idea Pin Clips</text>
+  <text x="72" y="346" font-family="system-ui, -apple-system, sans-serif" font-size="24" fill="#ffe4e6">Direct pinterest.com/pin URLs, expanding pin.it links, and HLS to MP4</text>
+  <g transform="translate(72,410)">
+    <rect width="225" height="48" rx="10" fill="#ffffff" fill-opacity="0.12" stroke="#fda4af" stroke-opacity="0.45"/>
+    <text x="112" y="30" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#ffffff" text-anchor="middle">pinterest.com/pin/...</text>
+    <rect x="243" width="185" height="48" rx="10" fill="#ffffff" fill-opacity="0.12" stroke="#fda4af" stroke-opacity="0.45"/>
+    <text x="335" y="30" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#ffffff" text-anchor="middle">Video Idea Pins</text>
+    <rect x="446" width="150" height="48" rx="10" fill="#ffffff" fill-opacity="0.12" stroke="#fda4af" stroke-opacity="0.45"/>
+    <text x="521" y="30" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#ffffff" text-anchor="middle">H.264 + AAC</text>
+  </g>
+  <g transform="translate(865,155)">
+    <rect width="220" height="340" rx="34" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.24" stroke-width="2"/>
+    <circle cx="110" cy="145" r="52" fill="#e11d48"/>
+    <polygon points="98,124 98,166 135,145" fill="#ffffff"/>
+    <rect x="40" y="232" width="140" height="14" rx="7" fill="#ffffff" fill-opacity="0.45"/>
+    <rect x="60" y="260" width="100" height="12" rx="6" fill="#ffffff" fill-opacity="0.28"/>
+  </g>
+  <text x="72" y="566" font-family="system-ui, sans-serif" font-size="18" fill="#fecdd3">bestdownloader.site · Public video pins only · No account required</text>
+</svg>

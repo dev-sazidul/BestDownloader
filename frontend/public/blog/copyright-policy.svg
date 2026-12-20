@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="ReelFetch Copyright and Permission Guide">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1040" cy="120" r="220" fill="#2dd4bf" opacity="0.14"/>
+  <circle cx="150" cy="560" r="185" fill="#60a5fa" opacity="0.12"/>
+  <rect x="72" y="64" width="275" height="40" rx="20" fill="#ffffff" fill-opacity="0.14"/>
+  <text x="209" y="90" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700" fill="#ccfbf1" text-anchor="middle" letter-spacing="1.2">COPYRIGHT &amp; POLICY</text>
+  <text x="72" y="215" font-family="Georgia, serif" font-size="54" font-weight="700" fill="#ffffff">Copyright, Permission</text>
+  <text x="72" y="280" font-family="Georgia, serif" font-size="54" font-weight="700" fill="#99f6e4">&amp; Platform Terms</text>
+  <text x="72" y="346" font-family="system-ui, -apple-system, sans-serif" font-size="24" fill="#d1fae5">Plain-English guidance on own content, rights, and DMCA requests</text>
+  <g transform="translate(72,415)">
+    <rect width="185" height="48" rx="10" fill="#ffffff" fill-opacity="0.12" stroke="#5eead4" stroke-opacity="0.45"/>
+    <text x="92" y="30" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#ffffff" text-anchor="middle">Own Content</text>
+    <rect x="203" width="215" height="48" rx="10" fill="#ffffff" fill-opacity="0.12" stroke="#5eead4" stroke-opacity="0.45"/>
+    <text x="310" y="30" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#ffffff" text-anchor="middle">Creator Permission</text>
+    <rect x="436" width="185" height="48" rx="10" fill="#ffffff" fill-opacity="0.12" stroke="#5eead4" stroke-opacity="0.45"/>
+    <text x="528" y="30" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#ffffff" text-anchor="middle">DMCA Process</text>
+  </g>
+  <g transform="translate(845,168)">
+    <rect width="260" height="295" rx="28" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
+    <path d="M130 58 L194 84 L194 146 C194 192 164 224 130 240 C96 224 66 192 66 146 L66 84 Z" fill="#0d9488" stroke="#ffffff" stroke-width="5"/>
+    <path d="M104 148 L122 166 L160 126" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="72" y="566" font-family="system-ui, sans-serif" font-size="18" fill="#99f6e4">bestdownloader.site · General information, not legal advice</text>
+</svg>

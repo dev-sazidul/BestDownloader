@@ -22,8 +22,12 @@ async def health(request: Request) -> dict[str, Any]:
                 'tiktok': {'mode': 'yt-dlp', 'configured': True},
                 'instagram': {'mode': 'yt-dlp', 'configured': True},
                 'x': {'mode': 'yt-dlp', 'configured': True},
-                'reddit': {'mode': 'yt-dlp', 'configured': True},
                 'pinterest': {'mode': 'yt-dlp', 'configured': True},
+                'reddit': {
+                    'mode': 'disabled',
+                    'configured': False,
+                    'reason': 'Reddit requires account authentication for unauthenticated server requests.',
+                },
             },
         }
     return {

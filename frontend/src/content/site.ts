@@ -4,60 +4,72 @@ export type FaqItem = { question: string; answer: string };
 
 export const homeFaq: FaqItem[] = [
   {
-    question: 'How do I download a public Facebook, YouTube, or TikTok video?',
-    answer: 'Copy the public video, Reel, or Short link from Facebook, YouTube, or TikTok, paste it into the input box on this page, and select Find Video. Choose one of the available qualities returned by the source and click Download to stream the file through your browser.',
+    question: 'How do I download a public video with ReelFetch?',
+    answer: 'Paste a public link from Facebook, YouTube, TikTok, Instagram, X (Twitter), or Pinterest into the box at the top of this page and select Find Video. Choose one of the real qualities returned by that source and click Download to save the MP4 through your browser.',
   },
   {
-    question: 'Is ReelFetch free?',
-    answer: 'Yes, ReelFetch is free to use. There are no paywalls, subscriptions, or fees to look up a public video link and download an available file.',
+    question: 'Is ReelFetch free and do I need an account?',
+    answer: 'Yes, ReelFetch is free to use in your browser with no account, subscription, or software install required. Optional Progressive Web App (PWA) installation is available from your browser menu if you want a home-screen shortcut.',
   },
   {
-    question: 'Do I need an account to download?',
-    answer: 'No account or sign-up is required. You can paste a public link and download directly in your browser without registering or sharing personal credentials.',
+    question: 'Which six platforms work on ReelFetch?',
+    answer: 'ReelFetch currently supports public videos from Facebook (Watch and Reels), YouTube (videos and Shorts), TikTok, Instagram (public Reels and video posts), X (Twitter), and Pinterest (public video pins).',
   },
   {
-    question: 'Which platforms are available, and which are coming soon?',
-    answer: 'Facebook, YouTube, and TikTok public videos are currently Available. Instagram, X, Pinterest, and Reddit are marked Coming Soon because they currently restrict unauthenticated server lookups or require login.',
+    question: 'How does ReelFetch choose video quality?',
+    answer: 'ReelFetch only lists the genuine resolutions that the source platform returns—up to 2160p on YouTube when provided—and merges separate video and audio into MP4 with FFmpeg when required. Missing resolutions are never invented or upscaled.',
   },
   {
-    question: 'What video quality will I get?',
-    answer: 'ReelFetch only lists the real qualities that the source platform returns for that specific video, up to 2160p when provided. Missing or higher resolutions are never faked or upscaled; if only one stream is available, Original / Best available is offered.',
-  },
-  {
-    question: 'Can I download private or login-only videos?',
-    answer: 'No. ReelFetch does not log into source platforms or bypass access controls, so private accounts, login-only posts, deleted videos, and restricted streams cannot be downloaded.',
-  },
-  {
-    question: 'Where is the downloaded file saved?',
-    answer: 'Files stream directly to your browser’s default Downloads folder on desktop and Android. On iPhone using Safari, downloaded videos are saved in the Files app under Downloads rather than directly in the Photos gallery.',
-  },
-  {
-    question: 'Is it legal to download videos?',
-    answer: 'Only download videos that you own, created yourself, or have permission from the rights holder to save for personal offline viewing. Always respect copyright laws and the terms of service of the source platform.',
+    question: 'Can I download private, login-only, or copyrighted videos without permission?',
+    answer: 'No. ReelFetch only checks publicly accessible URLs without signing into accounts or bypassing privacy controls, and you should only save videos you created yourself or have clear permission from the rights holder to keep.',
   },
 ];
 
-export const moreFaq: FaqItem[] = [
+export const fullFaq: FaqItem[] = [
   {
-    question: 'Is there a maximum file size limit?',
-    answer: 'Yes. Individual downloads are capped at 512 MB so server transfers remain reliable and responsive for all users.',
+    question: 'What happens to the video URL and temporary files after I download?',
+    answer: 'Lookup records expire from server memory after 10 minutes (600 seconds), and any temporary file created while preparing or merging a stream is deleted immediately once your transfer completes, fails, or times out. ReelFetch never archives or hosts copies of user downloads.',
   },
   {
-    question: 'Do I need to install any apps or browser extensions?',
-    answer: 'No. ReelFetch works directly in your mobile or desktop web browser. You can also optionally install it as a Progressive Web App (PWA) from your browser menu for quick access.',
+    question: 'What is the maximum file size and download timeout?',
+    answer: 'Individual downloads are capped at 512 MB with a 120-second server preparation window so streaming stays fast and reliable for everyone. For very long 4K or 1080p videos that exceed 512 MB, pick a smaller listed resolution such as 720p or 480p.',
   },
   {
-    question: 'Does ReelFetch store copies of downloaded videos?',
-    answer: 'No. ReelFetch does not keep a media library. Temporary server files created during stream preparation are deleted immediately after your download completes or fails.',
+    question: 'Why do some downloads take a few extra seconds before my browser starts saving?',
+    answer: 'Platforms such as YouTube, Instagram, and Pinterest often store high-resolution video and audio as separate DASH or HLS streams. ReelFetch downloads both tracks and merges them into a single standard MP4 with FFmpeg on the server before streaming the file to your browser.',
   },
   {
-    question: 'Why did my video link return an error or timeout?',
-    answer: 'Verify that the URL starts with https:// or http://, belongs to an active supported platform, and is publicly viewable without signing in. Temporary platform rate limits or videos over 512 MB can also trigger an error.',
+    question: 'Where do downloaded MP4 files go on Android, iPhone, and desktop browsers?',
+    answer: 'On Android Chrome and desktop browsers (Chrome, Firefox, Edge, Safari), MP4 files stream straight into your default Downloads folder. On iPhone Safari, iOS stores downloads in the Files app under Downloads; open the file and tap Share, then Save Video to add it to Photos.',
+  },
+  {
+    question: 'Why does a video sometimes show only Original / Best available instead of 1080p or 4K?',
+    answer: 'Some posts—especially older clips or mobile-compressed Reels—only expose a single progressive MP4 stream from the source server. When only one stream exists, ReelFetch displays a single Original / Best available download button rather than faking multiple quality choices.',
+  },
+  {
+    question: 'Do I need to install a browser extension or desktop app to use ReelFetch?',
+    answer: 'No. ReelFetch runs completely in your mobile or desktop web browser using native browser downloads, so you never have to install third-party browser extensions or executable installers.',
+  },
+  {
+    question: 'Does ReelFetch add watermarks or re-encode my videos?',
+    answer: 'No. ReelFetch never adds its own logo, text overlay, or watermark, and it avoids unnecessary video re-encoding—either streaming the source MP4 directly or remuxing separate audio and video tracks cleanly with FFmpeg.',
+  },
+  {
+    question: 'Why did a public link return a temporary rate-limit or blocked error?',
+    answer: 'Source platforms occasionally apply short-lived bot checks or IP rate limits to unauthenticated server lookups. Confirm the post still opens in a logged-out incognito tab, wait 30 to 60 seconds, and try Find Video again.',
+  },
+  {
+    question: 'Why aren’t login-gated platforms or private Stories listed on ReelFetch?',
+    answer: 'Some services require an authenticated account session for server requests. Because ReelFetch never collects social logins, uses session cookies, or bypasses access walls, we only enable platforms where unauthenticated public links work reliably.',
+  },
+  {
+    question: 'How can copyright holders request URL blocking or submit a DMCA notice?',
+    answer: 'ReelFetch does not host media files, but rights holders or authorized agents can email dmca@reelfetch.com with the copyrighted work details and exact URLs to review or block. Complete details and response timeframes are listed on our Copyright & DMCA Policy page.',
   },
 ];
 
 export const steps: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: Link2, title: 'Copy the video link', text: 'Copy the public URL of a video, Reel, or Short from a supported platform such as Facebook, YouTube, or TikTok.' },
+  { icon: Link2, title: 'Copy the video link', text: 'Copy the public URL of a video, Reel, Short, or video pin from a supported platform such as Facebook, YouTube, TikTok, Instagram, X, or Pinterest.' },
   { icon: ClipboardPaste, title: 'Paste and find video', text: 'Paste the link into the box above and choose Find Video to see the qualities that source returns.' },
   { icon: Download, title: 'Save a listed file', text: 'Choose one of the listed qualities and download it directly through your browser.' },
 ];

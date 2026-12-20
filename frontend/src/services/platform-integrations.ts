@@ -52,11 +52,11 @@ export const authorizedVideoProviders: Partial<
   instagram: backendProvider,
   x: backendProvider,
   pinterest: backendProvider,
-  reddit: backendProvider,
 };
 
 export function getAuthorizedVideoProvider(platformId?: string) {
-  return backendProvider;
+  if (!platformId) return backendProvider;
+  return authorizedVideoProviders[platformId as PlatformId];
 }
 
 export class VideoLookupError extends Error {

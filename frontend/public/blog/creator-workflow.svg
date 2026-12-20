@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="ReelFetch Creator Video Workflow and Technical Guide">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14213d"/>
+      <stop offset="100%" stop-color="#1e40af"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1050" cy="115" r="230" fill="#60a5fa" opacity="0.15"/>
+  <circle cx="130" cy="560" r="185" fill="#38bdf8" opacity="0.12"/>
+  <rect x="72" y="64" width="265" height="40" rx="20" fill="#ffffff" fill-opacity="0.14"/>
+  <text x="204" y="90" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700" fill="#dbeafe" text-anchor="middle" letter-spacing="1.2">CREATOR WORKFLOW</text>
+  <text x="72" y="215" font-family="Georgia, serif" font-size="54" font-weight="700" fill="#ffffff">Video Production,</text>
+  <text x="72" y="280" font-family="Georgia, serif" font-size="54" font-weight="700" fill="#bfdbfe">Codecs &amp; Archiving</text>
+  <text x="72" y="346" font-family="system-ui, -apple-system, sans-serif" font-size="24" fill="#dbeafe">Practical workflows for vertical formats, audio extraction, and backups</text>
+  <g transform="translate(72,415)">
+    <rect width="150" height="48" rx="10" fill="#ffffff" fill-opacity="0.12" stroke="#93c5fd" stroke-opacity="0.45"/>
+    <text x="75" y="30" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#ffffff" text-anchor="middle">MP4 / H.264</text>
+    <rect x="168" width="150" height="48" rx="10" fill="#ffffff" fill-opacity="0.12" stroke="#93c5fd" stroke-opacity="0.45"/>
+    <text x="243" y="30" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#ffffff" text-anchor="middle">9:16 &amp; 16:9</text>
+    <rect x="336" width="175" height="48" rx="10" fill="#ffffff" fill-opacity="0.12" stroke="#93c5fd" stroke-opacity="0.45"/>
+    <text x="423" y="30" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#ffffff" text-anchor="middle">3-2-1 Backups</text>
+  </g>
+  <g transform="translate(820,165)">
+    <rect width="305" height="300" rx="26" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
+    <rect x="36" y="46" width="233" height="122" rx="14" fill="#2563eb" fill-opacity="0.65"/>
+    <polygon points="138,85 138,129 178,107" fill="#ffffff"/>
+    <rect x="36" y="192" width="160" height="14" rx="7" fill="#ffffff" fill-opacity="0.5"/>
+    <rect x="36" y="220" width="233" height="10" rx="5" fill="#ffffff" fill-opacity="0.28"/>
+    <rect x="36" y="242" width="190" height="10" rx="5" fill="#ffffff" fill-opacity="0.24"/>
+  </g>
+  <text x="72" y="566" font-family="system-ui, sans-serif" font-size="18" fill="#bfdbfe">bestdownloader.site · ReelFetch Editorial · FutureSolutionAI</text>
+</svg>

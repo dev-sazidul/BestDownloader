@@ -9,8 +9,65 @@
       "seoTitle": "Facebook Video Downloader | ReelFetch",
       "seoDescription": "Paste a public Facebook video or Reel link into ReelFetch. Download a listed quality when Facebook returns a file. Private posts are not saved.",
       "headline": "Download public Facebook videos and Reels",
-      "intro": "Use ReelFetch when you have a public Facebook watch, Reel, or video link and you are allowed to keep a copy. The tool shows only the qualities that link returns.",
-      "directAnswer": "ReelFetch's Facebook Video Downloader saves public Facebook videos and Reels for free. Paste the public link, choose a quality Facebook returns, and download — no account required. Private or login-only videos cannot be downloaded.",
+      "intro": "Use ReelFetch when you have a public Facebook Watch, Reel, or feed video URL and permission to save a copy. ReelFetch resolves short fb.watch and facebook.com/share links on the server and displays only the real MP4 streams Facebook returns.",
+      "directAnswer": "ReelFetch saves public Facebook Watch videos and Reels in your browser with no account required. Paste a public facebook.com or fb.watch link, pick a real stream Facebook exposes, and download the MP4. Friends-only posts and private groups are never accessed.",
+      "lastTested": "December 20, 2026 — Verified against public Facebook Watch videos and Reels without login.",
+      "supportedFormats": [
+        {
+          "label": "Facebook Watch",
+          "example": "https://www.facebook.com/watch/?v=10153231379946729",
+          "notes": "Standard landscape and long-form public Facebook Watch posts."
+        },
+        {
+          "label": "Facebook Reels",
+          "example": "https://www.facebook.com/reel/123456789012345",
+          "notes": "Public vertical 9:16 Reels shared by public pages or creators."
+        },
+        {
+          "label": "Short & Share Links",
+          "example": "https://fb.watch/abc123XYZ/ or https://www.facebook.com/share/r/...",
+          "notes": "Resolved safely on the server when they point to a public Facebook video."
+        },
+        {
+          "label": "Page Video Permalink",
+          "example": "https://www.facebook.com/<page>/videos/<video-id>/",
+          "notes": "Direct video links copied from public Facebook Page video tabs."
+        }
+      ],
+      "qualityBehavior": "Facebook frequently serves a single progressive MP4 stream (labeled Original / Best available) for older posts or mobile-compressed Reels, while newer public Watch videos may expose separate SD (360p/480p) and HD (720p/1080p) tracks. When Facebook returns distinct tracks, ReelFetch lists each real resolution and merges separate audio and video into MP4 with FFmpeg when required. Because Facebook re-encodes uploads aggressively, ReelFetch never upscales or invents 4K buttons that Facebook does not serve.",
+      "commonErrors": [
+        {
+          "error": "Video requires login or is private/restricted",
+          "fix": "Check the post audience icon on Facebook. Only globe-icon (Public) posts work—Friends-only posts, Private Group uploads, and Facebook Stories cannot be fetched without signing in."
+        },
+        {
+          "error": "Video not found or removed",
+          "fix": "Open the fb.watch or /share/ URL in a logged-out incognito tab to confirm the creator did not delete the post or restrict its country availability."
+        },
+        {
+          "error": "File exceeds size limit",
+          "fix": "Very long high-bitrate Facebook Watch replays over 512 MB are rejected to keep streaming stable. Choose a lower listed resolution if Facebook provides one."
+        }
+      ],
+      "deviceNotes": [
+        {
+          "device": "Android",
+          "guidance": "In the Facebook app, tap Share -> Copy link. Open ReelFetch in Chrome, paste the URL, and save—the MP4 appears directly in Android Downloads and Gallery."
+        },
+        {
+          "device": "iPhone (Safari)",
+          "guidance": "Copy the link from the Facebook app's Share sheet, open ReelFetch in Safari, and download. iOS saves the MP4 to the Files app under Downloads; open it and tap Share -> Save Video to move it into Photos."
+        },
+        {
+          "device": "Desktop",
+          "guidance": "Click the post timestamp or three-dot menu -> Copy link (or copy the facebook.com/watch URL directly from the browser bar). Chrome, Firefox, Edge, and Safari stream the MP4 straight into your default Downloads folder."
+        }
+      ],
+      "limitations": [
+        "Audience must be Public (globe icon); Friends-only posts, private groups, Messenger clips, and Facebook Stories are not supported.",
+        "Active Facebook Live broadcasts cannot be saved until the stream ends and is published as a public replay.",
+        "Individual downloads are capped at 512 MB and depend strictly on the resolutions Facebook exposes."
+      ],
       "steps": [
         "Open the public Facebook video or Reel and copy its link.",
         "Paste the link into the downloader above and choose Find Video.",
@@ -24,28 +81,28 @@
       ],
       "faqs": [
         {
-          "question": "How do I download a public Facebook video or Reel with ReelFetch?",
-          "answer": "Copy the public Facebook watch, video, or Reel link (including fb.watch or facebook.com/share links), paste it into the downloader above, and click Find Video. Pick an available quality and select Download to save the file through your browser."
+          "question": "Do fb.watch and facebook.com/share/r/ links work on ReelFetch?",
+          "answer": "Yes. ReelFetch resolves public fb.watch and facebook.com/share links on the server, as long as the destination video is publicly viewable without signing into Facebook."
         },
         {
-          "question": "Is the Facebook Video Downloader free, and do I need an account?",
-          "answer": "Yes, ReelFetch is free to use and requires no account or sign-up. You can check public Facebook links and download available videos directly in your browser."
+          "question": "Why does a Facebook Reel sometimes show only Original / Best available?",
+          "answer": "For many vertical Reels and older Watch clips, Facebook exposes a single mobile-optimized MP4 stream rather than separate resolution tiers. ReelFetch shows one clean Original / Best available option instead of inventing fake HD buttons."
         },
         {
-          "question": "What video quality will I get for a Facebook video?",
-          "answer": "ReelFetch only lists the real qualities that Facebook returns for that link. If Facebook provides multiple resolutions you can choose from them; otherwise Original / Best available is offered with no fake HD promise."
+          "question": "Can ReelFetch download private Facebook group videos or Friends-only posts?",
+          "answer": "No. Private groups, Friends-only posts, and Facebook Stories require an authenticated Facebook session, which ReelFetch never asks for or bypasses."
         },
         {
-          "question": "Can I download private or login-only Facebook videos?",
-          "answer": "No. ReelFetch does not log into Facebook or bypass privacy controls, so friends-only posts, private group videos, and login-only videos cannot be downloaded."
+          "question": "Can I download a Facebook Live stream while it is still broadcasting?",
+          "answer": "No. Wait until the broadcast finishes and the page publishes the public replay video, then paste the replay URL into ReelFetch."
         },
         {
-          "question": "Why did my Facebook link fail?",
-          "answer": "A Facebook link can fail if the post is private, deleted, region-blocked, larger than 512 MB, or if Facebook is temporarily blocking requests. Confirm the video is public without logging in, or try again shortly."
+          "question": "Why did my downloaded Facebook video look softer than my phone screen?",
+          "answer": "Facebook compresses uploads during processing and sometimes serves lower bitrates on fast-moving clips. ReelFetch transfers the exact MP4 stream Facebook serves without adding a second round of re-encoding."
         },
         {
-          "question": "Where is the downloaded Facebook video saved?",
-          "answer": "Your browser streams the file directly to its default Downloads folder on desktop and Android. On iPhone using Safari, downloaded videos are saved in the Files app under Downloads."
+          "question": "How do I save a downloaded Facebook Reel to iPhone Photos?",
+          "answer": "Safari downloads the MP4 into the iPhone Files app under Downloads. Tap the downloaded file in Files, tap the Share icon, and choose Save Video to copy it to your Photos library."
         }
       ]
     },
@@ -58,8 +115,65 @@
       "seoTitle": "YouTube Video Downloader | ReelFetch",
       "seoDescription": "Check a public YouTube video or Shorts link and save a quality YouTube provides. Private, deleted, and blocked videos are not downloaded.",
       "headline": "Download public YouTube videos and Shorts",
-      "intro": "Paste a public YouTube or youtu.be link to see the download options that video exposes. ReelFetch does not bypass private videos, age gates, or region blocks.",
-      "directAnswer": "ReelFetch's YouTube Video Downloader saves public YouTube videos and Shorts for free. Paste the public link, choose an available quality YouTube returns (up to 2160p when provided), and download — no account required. Private, age-gated, or login-only videos cannot be downloaded.",
+      "intro": "Paste a public youtube.com/watch, youtube.com/shorts, or youtu.be link to inspect the real video tiers YouTube returns. For 1080p and higher adaptive streams, ReelFetch automatically merges separate video and audio into a single MP4 with FFmpeg.",
+      "directAnswer": "ReelFetch saves public YouTube videos and Shorts in your browser with selectable resolutions up to 2160p when YouTube provides them. Separate DASH video and audio tracks are merged into MP4 via FFmpeg automatically; private, age-gated, and members-only videos are not supported.",
+      "lastTested": "December 20, 2026 — Verified against public YouTube watch videos and Shorts without login.",
+      "supportedFormats": [
+        {
+          "label": "Standard Watch URL",
+          "example": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+          "notes": "Public standard YouTube videos (playlists ignore list parameters and fetch only the single video)."
+        },
+        {
+          "label": "YouTube Shorts",
+          "example": "https://www.youtube.com/shorts/jNQXAC9IVRw",
+          "notes": "Public vertical Shorts links, returning the exact resolutions YouTube exposes."
+        },
+        {
+          "label": "Short youtu.be Share Links",
+          "example": "https://youtu.be/jNQXAC9IVRw",
+          "notes": "Mobile share URLs copied from the YouTube app."
+        },
+        {
+          "label": "Privacy-Enhanced Embed URL",
+          "example": "https://www.youtube-nocookie.com/embed/jNQXAC9IVRw",
+          "notes": "Public embed URLs pointing to an unrestricted YouTube video."
+        }
+      ],
+      "qualityBehavior": "YouTube stores low resolutions (such as 360p) as combined video+audio files, while 720p, 1080p, 1440p, and 2160p (4K) are usually delivered as separate DASH video and M4A/Opus audio streams. ReelFetch inspects all video formats YouTube returns, groups them into real resolution tiers (up to 2160p when available), and merges your selected video tier with matching audio into a standard MP4 container using FFmpeg on the server before streaming to your browser.",
+      "commonErrors": [
+        {
+          "error": "YouTube is temporarily blocking this request",
+          "fix": "YouTube occasionally triggers temporary bot checks or rate limits against server IPs. Wait 30–60 seconds and try Find Video again without refreshing rapidly."
+        },
+        {
+          "error": "This video requires login or is private/restricted",
+          "fix": "Confirm the video is set to Public (not Private, Members-only, or Age-restricted 18+). Open it in a logged-out incognito tab to verify public playback."
+        },
+        {
+          "error": "File exceeds 512 MB limit",
+          "fix": "Long 1080p or 4K videos frequently exceed 512 MB. Pick a smaller resolution tier (such as 720p or 480p) listed on the result card."
+        }
+      ],
+      "deviceNotes": [
+        {
+          "device": "Android",
+          "guidance": "In the YouTube app, tap Share -> Copy link on any public video or Short. Paste into ReelFetch in Chrome; the merged MP4 saves straight to your Downloads folder."
+        },
+        {
+          "device": "iPhone (Safari)",
+          "guidance": "Copy the youtu.be or Shorts link from the YouTube app Share menu and open ReelFetch in Safari. After FFmpeg finishes merging, Safari saves the MP4 into the Files app (Downloads)."
+        },
+        {
+          "device": "Desktop",
+          "guidance": "Copy the full youtube.com/watch?v=... or youtube.com/shorts/... URL from the browser address bar. Timestamp (?t=) or playlist (&list=) parameters are handled safely—only the single video is fetched."
+        }
+      ],
+      "limitations": [
+        "Private videos, channel Members-only uploads, rented/purchased movies (DRM), and age-gated 18+ videos cannot be downloaded.",
+        "Live broadcasts currently streaming cannot be saved until the stream ends and YouTube archives the replay.",
+        "Single downloads are capped at 512 MB; playlist URLs process only the single video ID rather than batch-downloading an entire playlist."
+      ],
       "steps": [
         "Copy the public YouTube video or Shorts URL.",
         "Paste it into the downloader above and choose Find Video.",
@@ -73,28 +187,28 @@
       ],
       "faqs": [
         {
-          "question": "How do I download a public YouTube video or Short with ReelFetch?",
-          "answer": "Copy the public youtube.com, youtu.be, or Shorts link, paste it into the downloader above, and select Find Video. Choose a listed quality and click Download to save the MP4 to your browser Downloads folder (or the Files app on iPhone Safari)."
+          "question": "Does ReelFetch merge audio automatically on 1080p and 4K YouTube videos?",
+          "answer": "Yes. YouTube serves 1080p, 1440p, and 2160p video separately from audio, so ReelFetch uses FFmpeg on the server to mux your chosen video track with audio into a single playable MP4 before streaming it to your browser."
         },
         {
-          "question": "Can I download YouTube Shorts?",
-          "answer": "Yes. Public YouTube Shorts links work the same way as regular YouTube videos — paste the Shorts URL, review the available qualities, and download the file."
+          "question": "Do YouTube Shorts links work the same as regular watch links?",
+          "answer": "Yes. Both youtube.com/shorts/... and youtu.be/... share links are recognized and list every real resolution YouTube exposes for that vertical Short."
         },
         {
-          "question": "Is the YouTube Video Downloader free, and do I need an account?",
-          "answer": "Yes, ReelFetch is free and does not require an account or sign-up. You can look up public YouTube links and download available streams directly in your browser."
+          "question": "Why can’t ReelFetch download age-restricted or members-only YouTube videos?",
+          "answer": "Age-gated, private, rented/DRM, and channel members-only videos require an authenticated YouTube account. ReelFetch operates strictly on unauthenticated public links."
         },
         {
-          "question": "What video quality will I get for a YouTube video?",
-          "answer": "ReelFetch lists only the real qualities YouTube returns for that video, up to 2160p when provided, and merges separate video and audio into MP4 when needed. Unavailable resolutions are never faked."
+          "question": "What happens if I paste a YouTube playlist URL?",
+          "answer": "ReelFetch uses single-video lookup mode (--no-playlist), so it checks only the specific video referenced in the URL rather than attempting to download the entire playlist."
         },
         {
-          "question": "Can I download private or login-only YouTube videos?",
-          "answer": "No. ReelFetch does not log into YouTube or bypass access controls, so private, age-gated, members-only, and active live stream videos cannot be downloaded."
+          "question": "Why does YouTube sometimes return a temporary blocking message?",
+          "answer": "YouTube periodically applies temporary bot-check or rate-limit challenges to server requests. Waiting briefly and retrying usually resolves transient blocks on public videos."
         },
         {
-          "question": "Why did my YouTube link fail?",
-          "answer": "A YouTube link can fail if the video is private, deleted, region-blocked, over 512 MB, or if YouTube is temporarily blocking the request. Verify the video is public without signing in, or try again shortly."
+          "question": "Why isn’t 1080p or 2160p listed on an older YouTube video?",
+          "answer": "ReelFetch only displays resolutions YouTube actually stores for that upload. Older clips uploaded at 240p, 360p, or 480p will only show those genuine tiers."
         }
       ]
     },
@@ -107,8 +221,55 @@
       "seoTitle": "TikTok Video Downloader | ReelFetch",
       "seoDescription": "Paste a public TikTok video link to see the file options ReelFetch can prepare. Private accounts and removed clips are not downloaded.",
       "headline": "Download public TikTok videos",
-      "intro": "ReelFetch checks public TikTok video links and lists downloadable qualities when TikTok provides them. Photo slideshows, private accounts, and deleted clips are not supported.",
-      "directAnswer": "ReelFetch's TikTok Video Downloader saves public TikTok videos for free in the quality and format TikTok returns. Paste the public link, choose an available quality, and download — no account required. Private accounts, photo slideshows, and login-only clips cannot be downloaded.",
+      "intro": "ReelFetch inspects public TikTok video URLs (including mobile vm.tiktok.com and vt.tiktok.com share links) and streams the real MP4 formats TikTok returns. Photo-only carousels, private accounts, and Friends-only clips are not supported.",
+      "directAnswer": "ReelFetch saves public TikTok videos for free in the real MP4 quality and format TikTok returns, with no account required. Private accounts, photo-only slideshows, and removed clips cannot be downloaded.",
+      "lastTested": "December 20, 2026 — Verified against public TikTok videos without login.",
+      "supportedFormats": [
+        {
+          "label": "Standard Video Permalink",
+          "example": "https://www.tiktok.com/@tiktok/video/7106594312292453675",
+          "notes": "Full desktop or browser video link—most reliable format."
+        },
+        {
+          "label": "Mobile Short Share Links",
+          "example": "https://vm.tiktok.com/... or https://vt.tiktok.com/...",
+          "notes": "Supported when TikTok resolves the redirect publicly to a video post."
+        }
+      ],
+      "qualityBehavior": "TikTok encodes vertical 9:16 uploads across multiple bitrate and resolution tiers (commonly 540p, 720p, or 1080p depending on the source clip) using H.264 or ByteVC1/HEVC. ReelFetch prefers standard MP4 playback streams when TikTok exposes them so downloaded files play cleanly across Android, iPhone, Windows, and macOS. ReelFetch adds no watermark of its own; whether the underlying stream carries a TikTok watermark depends strictly on the direct stream TikTok returns for that clip.",
+      "commonErrors": [
+        {
+          "error": "No downloadable video found / photo slideshow",
+          "fix": "TikTok photo-mode carousels (swipeable images set to music) do not contain a standard MP4 video stream and cannot be downloaded as video."
+        },
+        {
+          "error": "Short vm.tiktok.com / vt.tiktok.com link failed",
+          "fix": "Open the short share link once in your browser so it expands to https://www.tiktok.com/@username/video/..., then paste the expanded URL."
+        },
+        {
+          "error": "Video requires login or is private",
+          "fix": "Confirm the creator's TikTok profile is Public and the clip is not restricted to Friends, Followers, or region-blocked."
+        }
+      ],
+      "deviceNotes": [
+        {
+          "device": "Android",
+          "guidance": "Tap Share -> Copy link in the TikTok app, then paste into ReelFetch in Chrome. The MP4 downloads straight into Android's Downloads folder."
+        },
+        {
+          "device": "iPhone (Safari)",
+          "guidance": "Copy the TikTok link via Share -> Copy link and open ReelFetch in Safari. After tapping Download, open the Files app -> Downloads -> Share -> Save Video to move the clip into Photos."
+        },
+        {
+          "device": "Desktop",
+          "guidance": "Open the video on tiktok.com, click Copy link (or copy the browser URL bar), paste into ReelFetch, and choose a listed resolution."
+        }
+      ],
+      "limitations": [
+        "Photo-only TikTok slideshows and TikTok LIVE streams are not supported.",
+        "Private accounts, Friends-only clips, deleted videos, and age/region-restricted posts cannot be accessed.",
+        "ReelFetch never modifies or strips embedded creator text; it returns the real playback stream TikTok provides (capped at 512 MB)."
+      ],
       "steps": [
         "Copy the link of a public TikTok video.",
         "Paste it into the downloader above and choose Find Video.",
@@ -122,28 +283,28 @@
       ],
       "faqs": [
         {
-          "question": "How do I download a public TikTok video with ReelFetch?",
-          "answer": "Copy the public TikTok video link, paste it into the downloader above, and click Find Video. Pick an available quality and select Download to save the file to your browser Downloads folder (or the Files app on iPhone Safari)."
+          "question": "Does the downloaded TikTok video include a watermark?",
+          "answer": "ReelFetch adds no watermark of its own and selects TikTok’s direct MP4 playback stream when exposed without re-encoding it. Whether any watermark appears depends strictly on the stream TikTok serves for that specific clip."
         },
         {
-          "question": "Does the downloaded TikTok video have a watermark?",
-          "answer": "ReelFetch downloads the video stream in the quality and format TikTok returns without modifying it. Depending on the stream TikTok serves for that clip, the saved file may or may not include a TikTok watermark."
+          "question": "Can ReelFetch download TikTok photo slideshows?",
+          "answer": "No. Photo-mode carousels are image sequences rather than hosted MP4 videos, so ReelFetch does not convert them into video files."
         },
         {
-          "question": "Is the TikTok Video Downloader free, and do I need an account?",
-          "answer": "Yes, ReelFetch is free and requires no account or registration. You can check public TikTok video links and download available files directly in your browser."
+          "question": "Do vm.tiktok.com and vt.tiktok.com short links work?",
+          "answer": "Yes, when TikTok resolves the redirect publicly to a video post. If a short link fails, open it in a browser tab and copy the full tiktok.com/@user/video/... URL."
         },
         {
-          "question": "What video quality will I get for a TikTok video?",
-          "answer": "You get only the real qualities and formats TikTok returns for that clip. ReelFetch never invents or upscales resolutions that TikTok does not provide."
+          "question": "Why are multiple resolution numbers sometimes shown for a vertical TikTok?",
+          "answer": "TikTok often publishes several bitrate/dimension variants (such as 1080×1920 and 720×1280) for the same vertical clip. ReelFetch lists each real video tier returned by TikTok."
         },
         {
-          "question": "Can I download private or login-only TikTok videos?",
-          "answer": "No. ReelFetch does not log into TikTok or bypass access controls, so private accounts, friends-only clips, and login-only videos cannot be downloaded."
+          "question": "Can I download clips from a private TikTok account?",
+          "answer": "No. Private profiles, Followers-only clips, and Friends-only videos require logging into TikTok, which ReelFetch never supports."
         },
         {
-          "question": "Why did my TikTok link fail?",
-          "answer": "A TikTok link can fail if the clip is private, deleted, region-blocked, a photo-only slideshow, or if TikTok is temporarily blocking requests. Confirm the video is public in your browser and try again shortly."
+          "question": "Why did my public TikTok link return a temporary error?",
+          "answer": "TikTok occasionally rate-limits automated lookups or geo-restricts specific clips. Confirm the link plays in a logged-out browser tab and retry after a short pause."
         }
       ]
     },
@@ -152,34 +313,108 @@
       "name": "Instagram",
       "icon": "instagram",
       "domains": ["instagram.com"],
-      "status": "Coming Soon",
-      "seoTitle": "Instagram Reels Downloader | ReelFetch",
-      "seoDescription": "Status and guide for Instagram Reels on ReelFetch. Unauthenticated server lookups are currently limited by Instagram login requirements.",
-      "headline": "Instagram Reels & video status",
-      "intro": "Instagram currently requires authenticated sessions for most media lookups from web servers. Because ReelFetch does not bypass login walls, Instagram downloads are marked Coming Soon.",
-      "steps": [
-        "Instagram enforces login-gated responses for automated server requests.",
-        "ReelFetch never uses fake accounts or credential workarounds to bypass restrictions.",
-        "Use our supported platforms (Facebook, YouTube, TikTok) while we evaluate compliant options."
+      "status": "Available",
+      "seoTitle": "Instagram Video Downloader | ReelFetch",
+      "seoDescription": "Paste a public Instagram Reel (/reel/, /reels/), video post (/p/), or video (/tv/) link into ReelFetch. Download a real quality Instagram returns — free, no account.",
+      "headline": "Download public Instagram Reels and videos",
+      "intro": "Paste a public Instagram Reel (/reel/, /reels/), video post (/p/), or /tv/ URL to check available MP4 downloads. ReelFetch validates the URL format upfront, merges separate DASH video and audio tracks with FFmpeg when required, and never accesses private accounts or Stories.",
+      "directAnswer": "ReelFetch saves public Instagram Reels (/reel/, /reels/), video posts (/p/), and /tv/ videos in your browser with no Instagram login required. Private accounts, Stories, audio-only pages, and photo-only posts are not supported.",
+      "lastTested": "December 20, 2026 — Verified against public Instagram /reel/, /reels/, /p/ video, and /tv/ URLs without login (including FFmpeg H.264 + HE-AAC merge).",
+      "supportedFormats": [
+        {
+          "label": "Instagram Reels",
+          "example": "https://www.instagram.com/reel/Chunk8-jurw/",
+          "notes": "Standard public Reel links and username-prefixed /<user>/reel/<id>/ links."
+        },
+        {
+          "label": "Reels Tab Permalink",
+          "example": "https://www.instagram.com/reels/Cop84x6u7CP/",
+          "notes": "Public links copied from Instagram's Reels feed tab (excludes /reels/audio/ pages)."
+        },
+        {
+          "label": "Public Video Post (/p/)",
+          "example": "https://www.instagram.com/p/aye83DjauH/",
+          "notes": "Single public video posts and video entries inside public multi-item posts (photo-only posts are rejected)."
+        },
+        {
+          "label": "Legacy Video Post (/tv/)",
+          "example": "https://www.instagram.com/tv/aye83DjauH/",
+          "notes": "Public IGTV / video archive permalinks."
+        }
       ],
-      "note": "Stories, private posts, and unauthenticated Reels cannot be reliably retrieved from our server at this time.",
+      "qualityBehavior": "Instagram delivers most Reels as separate DASH video tracks (commonly 720×1280 or 480×854 vertical MP4, or 640×640 square on older /p/ posts) paired with an M4A (HE-AAC) audio track. When audio and video are separate, ReelFetch downloads both and muxes them into a single standard MP4 with FFmpeg before streaming. ReelFetch adds no watermark of its own and never fabricates resolutions higher than what Instagram returns.",
+      "commonErrors": [
+        {
+          "error": "Instagram Stories require login and are not supported",
+          "fix": "Instagram Stories (/stories/...) always require an authenticated Instagram session and cannot be fetched by unauthenticated web tools."
+        },
+        {
+          "error": "Instagram share redirect links are not supported directly",
+          "fix": "Open the instagram.com/share/... URL once in a browser tab so it resolves to the direct /reel/ or /p/ URL, then paste that resolved link."
+        },
+        {
+          "error": "This Instagram post does not contain a downloadable video (photo-only)",
+          "fix": "Static photos and image-only carousels have no video track. Paste a link to a Reel or a post containing native video."
+        },
+        {
+          "error": "Post is private, requires login, removed, or restricted",
+          "fix": "Verify the post plays in a logged-out incognito browser window. If Instagram is temporarily throttling requests, wait a minute and try again."
+        }
+      ],
+      "deviceNotes": [
+        {
+          "device": "Android",
+          "guidance": "Open the public Reel or video post in the Instagram app, tap the Share paper-plane icon -> Copy link. If Instagram copies a /share/ URL, open it once in Chrome to grab the /reel/ or /p/ URL, then paste into ReelFetch."
+        },
+        {
+          "device": "iPhone (Safari)",
+          "guidance": "Copy the direct /reel/ or /p/ link and paste it into ReelFetch in Safari. The merged MP4 downloads to the Files app under Downloads; use Share -> Save Video to add it to Photos."
+        },
+        {
+          "device": "Desktop",
+          "guidance": "Open any public Reel or video post on instagram.com and copy the full URL directly from the browser address bar—desktop URLs are already in direct /reel/ or /p/ format."
+        }
+      ],
+      "limitations": [
+        "Instagram Stories (/stories/...), Close Friends clips, private accounts, and Highlights are not supported.",
+        "Photo-only posts, image-only carousels, profile pages, and /reels/audio/ pages do not produce video downloads.",
+        "Instagram occasionally applies temporary unauthenticated rate limits; downloads are capped at 512 MB."
+      ],
+      "steps": [
+        "Copy the public Instagram Reel (/reel/, /reels/), video post (/p/), or video (/tv/) link.",
+        "Paste the link into the downloader above and choose Find Video.",
+        "Choose an available quality Instagram returns and click Download to save the MP4."
+      ],
+      "note": "Public Instagram /reel/, /reels/, /p/, and /tv/ video links are supported. Stories, private accounts, audio-only pages, and photo-only posts are not supported.",
       "troubleshooting": [
-        "Instagram frequently returns an empty media response to unauthenticated server requests even for public Reels.",
-        "Ensure you are not attempting to download private profile content or Stories.",
-        "Check back for updates if Instagram introduces an authorized public embed/media endpoint."
+        "Make sure the Instagram account and post are Public and playable in an incognito browser without logging in.",
+        "Instagram Stories, private posts, audio-only pages, and photo-only posts do not return downloadable public videos.",
+        "If you copied an instagram.com/share/ redirect link, open it in a browser first and copy the direct /reel/ or /p/ URL."
       ],
       "faqs": [
         {
-          "question": "Why is Instagram marked Coming Soon?",
-          "answer": "Instagram blocks unauthenticated server-side extraction and requires login cookies. ReelFetch does not bypass platform authentication boundaries."
+          "question": "Which Instagram URL paths are accepted on ReelFetch?",
+          "answer": "ReelFetch accepts direct public /reel/, /reels/, /p/ (video posts), and /tv/ links, including username-prefixed URLs like instagram.com/creator/reel/.... Stories, profile pages, /reels/audio/, and /share/ redirects are rejected with a clear hint."
         },
         {
-          "question": "Can private Instagram posts be saved?",
-          "answer": "No. ReelFetch does not log into Instagram and does not download private or restricted posts."
+          "question": "Do downloaded Instagram Reels keep their audio track?",
+          "answer": "Yes. When Instagram serves separate DASH video and M4A audio streams for a Reel, ReelFetch merges both tracks into a standard MP4 file with FFmpeg before streaming it to your browser."
         },
         {
-          "question": "Is ReelFetch part of Instagram?",
-          "answer": "No. ReelFetch is an independent tool and is not sponsored by Instagram or Meta."
+          "question": "Why are Instagram Stories and private profiles not supported?",
+          "answer": "Instagram requires an authenticated account session for Stories and private profiles. ReelFetch only checks unauthenticated public URLs and never asks for your Instagram login."
+        },
+        {
+          "question": "What happens if I paste an Instagram photo post or carousel?",
+          "answer": "Photo-only /p/ posts return a clear error explaining that no video exists. For a mixed public carousel that includes a video item, ReelFetch extracts the video stream."
+        },
+        {
+          "question": "What should I do if the Instagram app copies an instagram.com/share/ link?",
+          "answer": "Open the /share/ link once in Chrome or Safari so Instagram redirects you to the real /reel/ or /p/ address, then copy that address from the browser bar into ReelFetch."
+        },
+        {
+          "question": "Does ReelFetch add any watermark to Instagram Reels?",
+          "answer": "No. ReelFetch never overlays logos or text on downloaded videos and returns the real quality stream Instagram provides."
         }
       ]
     },
@@ -188,34 +423,103 @@
       "name": "X",
       "icon": "x",
       "domains": ["x.com", "twitter.com"],
-      "status": "Coming Soon",
+      "status": "Available",
       "seoTitle": "X (Twitter) Video Downloader | ReelFetch",
-      "seoDescription": "Status and guide for X (Twitter) videos on ReelFetch. Server-side X video extraction is currently marked Coming Soon.",
-      "headline": "X (Twitter) video downloader status",
-      "intro": "X (formerly Twitter) restricts unauthenticated media API access from server IPs. X video support is currently marked Coming Soon while we verify reliable public extraction.",
-      "steps": [
-        "Verify the post on x.com or twitter.com actually contains an embedded video (not just a GIF link or image).",
-        "X frequently requires guest tokens or authenticated sessions that rate-limit server IPs.",
-        "Use Facebook, YouTube, or TikTok for currently verified downloads."
+      "seoDescription": "Paste a public X (Twitter) video post link (x.com or twitter.com) into ReelFetch. Download a real MP4 quality X returns — free, no account required.",
+      "headline": "Download public X (Twitter) videos",
+      "intro": "Paste a public x.com or twitter.com status link containing a native video to view the real MP4 resolutions and file sizes X exposes. ReelFetch validates status IDs upfront and never accesses protected accounts, X Spaces, or text/image-only posts.",
+      "directAnswer": "ReelFetch saves public videos from x.com and twitter.com status links for free, listing real multi-bitrate MP4 options and file sizes when X provides them. Protected accounts, text/image posts, and X Spaces are not supported.",
+      "lastTested": "December 20, 2026 — Verified against public x.com and twitter.com video status URLs without login (including progressive MP4 + AAC audio).",
+      "supportedFormats": [
+        {
+          "label": "Standard x.com Status",
+          "example": "https://x.com/user/status/1623739803874349067",
+          "notes": "Public X post URLs containing a native uploaded video or looping GIF-as-MP4."
+        },
+        {
+          "label": "twitter.com & Mobile Status",
+          "example": "https://twitter.com/BrooklynNets/status/1349794411333394432",
+          "notes": "Both twitter.com and mobile.twitter.com status URLs (with or without /video/1 or ?s=20)."
+        },
+        {
+          "label": "Web Permalink Format",
+          "example": "https://x.com/i/web/status/1349794411333394432",
+          "notes": "Canonical /i/web/status/ and /i/status/ links."
+        }
       ],
-      "note": "Text-only posts, image posts, and protected accounts never produce a video download.",
+      "qualityBehavior": "X typically stores native uploaded videos in several progressive MP4 bitrate tiers (for example 1280×720, 640×360, and 480×270, or vertical 720×1278 and 480×852) with exact file sizes reported in metadata, plus HLS streams for longer uploads or broadcast replays (up to 2160p on select high-resolution replays). ReelFetch displays every real resolution tier X returns and shows file sizes whenever X includes them.",
+      "commonErrors": [
+        {
+          "error": "No downloadable video was found in this X (Twitter) post",
+          "fix": "Text-only tweets, static image posts, and posts linking to external websites do not contain a native X video stream."
+        },
+        {
+          "error": "X Spaces and live broadcasts are not supported",
+          "fix": "ReelFetch only supports video posts (/status/<id>). Audio Spaces (/i/spaces/...) and live broadcast URLs (/i/broadcasts/...) are rejected upfront."
+        },
+        {
+          "error": "Protected account or NSFW login-gated post",
+          "fix": "Locked/protected accounts and login-gated sensitive posts require signing into X. Confirm the post plays in a logged-out browser tab."
+        },
+        {
+          "error": "X (Twitter) is temporarily limiting or blocking requests",
+          "fix": "X occasionally rate-limits guest token lookups. Wait briefly and try submitting the status link again."
+        }
+      ],
+      "deviceNotes": [
+        {
+          "device": "Android",
+          "guidance": "In the X app, tap the Share icon below the video post -> Copy link. Paste into ReelFetch in Chrome to save the MP4 straight into Downloads."
+        },
+        {
+          "device": "iPhone (Safari)",
+          "guidance": "Tap Share -> Copy link in the X app, open ReelFetch in Safari, pick a resolution, and download. Find the MP4 in the iPhone Files app under Downloads (tap Share -> Save Video to copy to Photos)."
+        },
+        {
+          "device": "Desktop",
+          "guidance": "Click the post's timestamp to open its dedicated /status/<id> page, copy the browser address bar URL, and paste it into ReelFetch."
+        }
+      ],
+      "limitations": [
+        "Protected (locked) accounts, deleted tweets, and login-gated NSFW posts cannot be downloaded.",
+        "X Spaces (/i/spaces/...), live broadcasts (/i/broadcasts/...), profile URLs, and text/image-only posts are not supported.",
+        "Long high-bitrate replays over 512 MB are rejected; select a smaller resolution tier if available."
+      ],
+      "steps": [
+        "Copy the public X (Twitter) post link from x.com or twitter.com (for example, x.com/user/status/...).",
+        "Paste the link into the downloader above and choose Find Video.",
+        "Choose an available quality X returns and click Download to save the MP4."
+      ],
+      "note": "Public x.com and twitter.com status links containing native video are supported. Text-only posts, image-only posts, protected accounts, X Spaces, and live broadcasts are not supported.",
       "troubleshooting": [
-        "Confirm the tweet contains native video media rather than an external link preview or static image.",
-        "Protected/private X accounts cannot be accessed without logging in.",
-        "Server-side rate limits from X may prevent lookup completion."
+        "Confirm the post is on a Public account (not Protected/locked) and plays in a logged-out browser window.",
+        "Text-only posts, image-only tweets, X Spaces, and active live broadcasts do not provide downloadable status videos.",
+        "Use a direct status URL such as https://x.com/user/status/1234567890 rather than a profile or search URL."
       ],
       "faqs": [
         {
-          "question": "Why is X marked Coming Soon?",
-          "answer": "Unauthenticated server-side extraction from X is currently rate-limited and has not been reliably verified in production."
+          "question": "Do both x.com and twitter.com links work on ReelFetch?",
+          "answer": "Yes. ReelFetch supports public x.com/user/status/..., twitter.com/user/status/..., mobile.twitter.com status links, and x.com/i/web/status/... links that contain native video."
         },
         {
-          "question": "Can I download a post that is only text or images?",
-          "answer": "No. Image-only or text-only posts cannot be converted into video."
+          "question": "Why does X show exact file sizes next to each quality option?",
+          "answer": "For most native X videos, X returns direct progressive MP4 bitrate variants with known byte lengths, so ReelFetch displays the real resolution and file size for each tier before you download."
         },
         {
-          "question": "Does ReelFetch represent X?",
-          "answer": "No. ReelFetch is not affiliated with or endorsed by X."
+          "question": "Can ReelFetch download X Spaces audio or live broadcasts?",
+          "answer": "No. X Spaces (/i/spaces/...) and live broadcasts (/i/broadcasts/...) are not supported; ReelFetch only downloads native videos inside public /status/ posts."
+        },
+        {
+          "question": "Can I download videos from a protected (locked) X account?",
+          "answer": "No. Protected accounts and login-gated NSFW posts require signing into X, and ReelFetch does not use login cookies or bypass account privacy."
+        },
+        {
+          "question": "Why did a tweet with a YouTube link say no video was found?",
+          "answer": "If a post only links to an external YouTube or news site instead of hosting native video on X, copy the original video URL from that host and paste it into ReelFetch directly."
+        },
+        {
+          "question": "What happens if an X video has multiple clips or a long 4K replay?",
+          "answer": "Single downloads are capped at 512 MB with a 120-second transfer timeout. For very long high-resolution replays, pick a lower resolution tier such as 720p or 480p so the transfer stays within limits."
         }
       ]
     },
@@ -224,34 +528,99 @@
       "name": "Pinterest",
       "icon": "pinterest",
       "domains": ["pinterest.com", "pin.it"],
-      "status": "Coming Soon",
+      "status": "Available",
       "seoTitle": "Pinterest Video Downloader | ReelFetch",
-      "seoDescription": "Status and guide for Pinterest video pins on ReelFetch. Pinterest video support is currently marked Coming Soon.",
-      "headline": "Pinterest video pin status",
-      "intro": "Most Pinterest pins are static images or external links rather than hosted MP4 streams. Pinterest video support is currently marked Coming Soon.",
-      "steps": [
-        "Check whether the pin is an actual video pin rather than a static image or Idea Pin.",
-        "Pinterest video extraction from server IPs is currently unverified and marked Coming Soon.",
-        "Static image pins are never converted into video files."
+      "seoDescription": "Paste a public Pinterest video pin link (pinterest.com/pin/...) into ReelFetch. Download a real MP4 quality Pinterest returns — free, no account required.",
+      "headline": "Download public Pinterest video pins",
+      "intro": "Paste a direct public pinterest.com/pin/... video pin URL to check the real MP4 qualities Pinterest returns. ReelFetch supports standard video pins, video Idea Pins, and slugged pin URLs—while cleanly rejecting image-only pins, secret boards, and unresolved short links.",
+      "directAnswer": "ReelFetch saves public Pinterest video pins and video Idea Pins from direct pinterest.com/pin/... URLs with no account required. Static image pins, secret boards, and unexpanded pin.it links are not supported directly.",
+      "lastTested": "December 20, 2026 — Verified against public Pinterest standard video pins, Idea Pins, and slugged /pin/ URLs without login (H.264 + AAC verified).",
+      "supportedFormats": [
+        {
+          "label": "Direct Pin URL",
+          "example": "https://www.pinterest.com/pin/664281013778109217/",
+          "notes": "Standard public Pinterest video pins and video Idea Pins."
+        },
+        {
+          "label": "Slugged Pin URL",
+          "example": "https://pinterest.com/pin/descriptive-title-slug--2885187256207927",
+          "notes": "SEO-slugged pin permalinks ending in --<pin-id>."
+        },
+        {
+          "label": "Regional Pinterest Subdomains",
+          "example": "https://co.pinterest.com/pin/824721750502199491/",
+          "notes": "Subdomains on pinterest.com (for example co.pinterest.com or in.pinterest.com)."
+        }
       ],
-      "note": "Image pins, Idea Pins without a video stream, and private boards are not downloadable videos.",
+      "qualityBehavior": "Pinterest hosts video pins primarily as vertical 9:16 HLS (V_HLSV4 / V_HLSV3) streams alongside a progressive MP4 track (such as 1080×1920, 720×1280, or 360×640). ReelFetch lists every real video resolution tier returned by Pinterest and merges audio and video into a clean MP4 with FFmpeg when separate HLS audio tracks are used. ReelFetch never turns a static image pin into a fake video.",
+      "commonErrors": [
+        {
+          "error": "Short pin.it links are not supported directly",
+          "fix": "The Pinterest mobile app often copies a pin.it short redirect. Open that pin.it link once in Chrome or Safari so it expands to https://www.pinterest.com/pin/..., then paste the expanded URL."
+        },
+        {
+          "error": "This Pinterest pin does not contain a downloadable video (image-only)",
+          "fix": "Most Pinterest pins are static images or external blog bookmarks without hosted Pinterest video. Confirm the pin plays as a video on Pinterest."
+        },
+        {
+          "error": "Pin not found, deleted, or on a secret board",
+          "fix": "Secret boards and private pins require a Pinterest login and cannot be fetched. Open the URL in a logged-out browser tab to confirm it is public."
+        }
+      ],
+      "deviceNotes": [
+        {
+          "device": "Android",
+          "guidance": "In the Pinterest app, tap Share -> Copy link. If it copies a pin.it link, paste it into Chrome's address bar first to reveal the full pinterest.com/pin/... URL, then paste that into ReelFetch."
+        },
+        {
+          "device": "iPhone (Safari)",
+          "guidance": "Expand any pin.it link in Safari to copy the full pinterest.com/pin/... address, paste it into ReelFetch, and download. Safari stores the MP4 in the Files app under Downloads."
+        },
+        {
+          "device": "Desktop",
+          "guidance": "Open the video pin on pinterest.com and copy the full https://www.pinterest.com/pin/... URL directly from your browser bar—no short-link expansion needed."
+        }
+      ],
+      "limitations": [
+        "Image-only pins, product cards, and external website bookmarks without hosted Pinterest video are not supported.",
+        "Short pin.it links must be expanded to their full pinterest.com/pin/... URL before submitting.",
+        "Secret boards, private pins, and pins referencing login-gated external hosts (such as private Vimeo embeds) cannot be downloaded."
+      ],
+      "steps": [
+        "Open the public Pinterest video pin and copy its full pinterest.com/pin/... link.",
+        "Paste the link into the downloader above and choose Find Video.",
+        "Choose an available quality Pinterest returns and click Download to save the MP4."
+      ],
+      "note": "Direct public pinterest.com/pin/... video pins are supported. Image-only pins, secret boards, and short pin.it redirects (open them first to copy the full pin URL) are not supported directly.",
       "troubleshooting": [
-        "Many pins that look animated or link to external blogs do not host a direct video file on Pinterest.",
-        "If using a pin.it short URL, open it in a browser to see if it resolves to a video pin or an external article.",
-        "Private boards require login and are never accessible."
+        "Confirm the pin actually contains a hosted Pinterest video rather than a static image or external website link.",
+        "If you copied a short pin.it link from the Pinterest app, open it in your browser first and copy the resolved pinterest.com/pin/... address.",
+        "Secret boards, private pins, and pins over 512 MB cannot be downloaded."
       ],
       "faqs": [
         {
-          "question": "Why is Pinterest marked Coming Soon?",
-          "answer": "Pinterest video pin extraction has not yet been reliably verified on our production server."
+          "question": "Why do I need to expand a pin.it short link before pasting?",
+          "answer": "ReelFetch validates direct pinterest.com/pin/... URLs before fetching so unsupported redirects cannot slip through. Opening a pin.it link once in your browser reveals the full pinterest.com/pin/... address to paste."
         },
         {
-          "question": "Will an image pin become an MP4?",
-          "answer": "No. ReelFetch never turns a still image into a video."
+          "question": "Do Pinterest video Idea Pins and slugged pin URLs work?",
+          "answer": "Yes. Both standard video pins, video Idea Pins, and slugged URLs ending in a double-hyphen numeric ID (such as --2885187256207927) are supported as long as the pin is public and hosts a video stream."
         },
         {
-          "question": "Are pin.it short links recognized?",
-          "answer": "Yes, pin.it URLs are recognized as Pinterest addresses."
+          "question": "Will ReelFetch turn an image-only Pinterest pin into an MP4?",
+          "answer": "No. Static image pins contain no video stream and return a clear message explaining that image-only pins are not supported."
+        },
+        {
+          "question": "Can I download video pins saved on a Pinterest secret board?",
+          "answer": "No. Secret boards require logging into your Pinterest account, which ReelFetch never asks for or bypasses."
+        },
+        {
+          "question": "Do downloaded Pinterest video pins include sound?",
+          "answer": "Yes, when the original pin has an audio track. ReelFetch merges separate HLS video and audio streams into a standard MP4 with FFmpeg when Pinterest delivers them separately."
+        },
+        {
+          "question": "Why did a Pinterest pin linking to Vimeo or an external site fail?",
+          "answer": "Some pins embed external hosts that require authentication or do not serve public video files directly through Pinterest. Copy the direct public video URL from a supported host when available."
         }
       ]
     },
@@ -260,34 +629,29 @@
       "name": "Reddit",
       "icon": "reddit",
       "domains": ["reddit.com", "redd.it"],
-      "status": "Coming Soon",
-      "seoTitle": "Reddit Video Downloader | ReelFetch",
-      "seoDescription": "Status and guide for Reddit videos on ReelFetch. Reddit currently requires account authentication for server requests.",
-      "headline": "Reddit video downloader status",
-      "intro": "Reddit currently requires account authentication for automated server-side media requests, so Reddit downloads are marked Coming Soon on ReelFetch.",
+      "status": "Unavailable",
+      "seoTitle": "Reddit Video Downloader (Not Supported) | ReelFetch",
+      "seoDescription": "Reddit video downloads are not supported on ReelFetch because Reddit requires account authentication for server requests.",
+      "headline": "Reddit downloads are not supported",
+      "intro": "Reddit requires account authentication for unauthenticated server-side requests, so ReelFetch does not support downloading Reddit videos.",
       "steps": [
-        "Reddit blocks unauthenticated server requests with an authentication requirement.",
-        "ReelFetch does not use fake accounts or bypass platform access controls.",
-        "Use our verified platforms (Facebook, YouTube, TikTok) for active downloads."
+        "Reddit blocks unauthenticated server requests with an account authentication requirement.",
+        "ReelFetch does not use login cookies, fake accounts, or session workarounds.",
+        "Use our supported platforms (Facebook, YouTube, TikTok, Instagram, X, and Pinterest) for public video downloads."
       ],
-      "note": "Text posts, image posts, and quarantined or private subreddits never produce a video file.",
+      "note": "External video embeds shared on Reddit (such as YouTube links) can be copied directly from the original video host.",
       "troubleshooting": [
-        "Reddit server requests currently return an authentication-required error on unauthenticated IPs.",
-        "External video embeds on Reddit (such as YouTube links) should be copied directly from the original video host.",
-        "Private or restricted communities cannot be accessed."
+        "Unauthenticated Reddit API lookups return an account-authentication-required error.",
+        "If a Reddit post links to a public YouTube, TikTok, Facebook, Instagram, X, or Pinterest video, paste the original platform URL instead."
       ],
       "faqs": [
         {
-          "question": "Why is Reddit marked Coming Soon?",
-          "answer": "Reddit currently requires account authentication for server-side media extraction, and ReelFetch does not bypass login gates."
+          "question": "Does ReelFetch support Reddit video downloads?",
+          "answer": "No. Reddit currently requires account authentication for unauthenticated server requests, and ReelFetch does not use login cookies or bypass access controls."
         },
         {
-          "question": "Are redd.it links recognized?",
-          "answer": "Yes. Both reddit.com and redd.it domains are recognized."
-        },
-        {
-          "question": "Is every Reddit post a video?",
-          "answer": "No. Image, link, and text posts do not have video files."
+          "question": "Can I download an external video shared on Reddit?",
+          "answer": "If a Reddit post embeds a public video from YouTube, Facebook, TikTok, Instagram, X, or Pinterest, open the original source link and paste that URL into ReelFetch."
         }
       ]
     }

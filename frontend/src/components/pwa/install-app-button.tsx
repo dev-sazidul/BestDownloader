@@ -7,8 +7,7 @@ export function InstallAppButton({ variant = 'nav' }: { variant?: 'nav' | 'compa
   const { installed, install } = usePwa();
 
   if (installed) {
-    if (variant === 'compact' || variant === 'promo') return null;
-    return <span className="rf-install-status">Installed</span>;
+    return null;
   }
 
   const className = variant === 'compact' ? 'rf-install-compact' : variant === 'promo' ? 'rf-button rf-button-primary' : 'rf-nav-install';
