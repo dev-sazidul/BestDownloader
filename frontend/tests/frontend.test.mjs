@@ -1040,3 +1040,51 @@ test('deepened content: distinct platform sections, deduplicated FAQs, blog imag
   assert.equal(lastmodByUrl['https://bestdownloader.site/platform/facebook'], '2026-12-20', 'Updated /platform/facebook should have 2026-12-20');
   assert.equal(lastmodByUrl['https://bestdownloader.site/blog/how-to-download-facebook-reels-video-free'], '2026-12-20', 'Rewritten FB Reels guide should have 2026-12-20');
 });
+
+
+test('on-page SEO update: homepage title/OG/Twitter/H1/featureList, /blog title/meta/H1, /about meta, and zero Coming Soon/Reddit leaks', () => {
+  const homeHtml = fs.readFileSync(path.join(root, '.next/server/app/index.html'), 'utf8');
+  const expectedHomeTitle = 'Video Downloader for Facebook, YouTube, TikTok, Instagram, X &amp; Pinterest | ReelFetch';
+  assert.ok(homeHtml.includes(`<title>${expectedHomeTitle}</title>`), 'Homepage <title> mismatch');
+  assert.ok(homeHtml.includes(`<meta property="og:title" content="${expectedHomeTitle}"/>`), 'Homepage og:title mismatch');
+  assert.ok(homeHtml.includes(`<meta name="twitter:title" content="${expectedHomeTitle}"/>`), 'Homepage twitter:title mismatch');
+  assert.ok(homeHtml.includes('<h1>Download Public Videos &amp; Reels</h1>'), 'Homepage H1 must remain intact');
+
+  const webAppNode = [...homeHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .flatMap((m) => {
+      const p = JSON.parse(m[1]);
+      return Array.isArray(p['@graph']) ? p['@graph'] : [p];
+    })
+    .find((n) => n['@type'] === 'WebApplication');
+  assert.ok(webAppNode && Array.isArray(webAppNode.featureList) && webAppNode.featureList.length === 6, 'WebApplication featureList must list all 6 platforms');
+  const flJoined = webAppNode.featureList.join(' ');
+  for (const name of ['Facebook', 'YouTube', 'TikTok', 'Instagram', 'X (Twitter)', 'Pinterest']) {
+    assert.ok(flJoined.includes(name), `WebApplication featureList missing ${name}`);
+  }
+
+  const blogHtml = fs.readFileSync(path.join(root, '.next/server/app/blog.html'), 'utf8');
+  assert.ok(blogHtml.includes('<title>Video Downloader Guides &amp; Creator Tips | ReelFetch</title>'), '/blog title mismatch');
+  assert.ok(blogHtml.includes('<h1>Video Downloader Guides</h1>'), '/blog H1 mismatch');
+  assert.ok(blogHtml.includes('Free how-to guides for downloading public Facebook, YouTube, TikTok, Instagram, X (Twitter), and Pinterest videos'), '/blog meta mismatch');
+
+  const aboutHtml = fs.readFileSync(path.join(root, '.next/server/app/about.html'), 'utf8');
+  assert.ok(aboutHtml.includes('<title>About ReelFetch | Online Video Downloader</title>'), '/about title must remain intact');
+  assert.ok(aboutHtml.includes('downloading public Facebook, YouTube, TikTok, Instagram, X (Twitter), and Pinterest videos'), '/about meta mismatch');
+
+  // Verify zero Coming Soon / Reddit mentions across all indexable built pages
+  const appDir = path.join(root, '.next/server/app');
+  function walk(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith('.html')) {
+        const rel = path.relative(appDir, full);
+        if (rel === 'platform/reddit.html') continue;
+        const html = fs.readFileSync(full, 'utf8');
+        assert.ok(!/Coming Soon/i.test(html), `Found "Coming Soon" in ${rel}`);
+        assert.ok(!/\breddit\b/i.test(html), `Found "Reddit" in ${rel}`);
+      }
+    }
+  }
+  walk(appDir);
+});

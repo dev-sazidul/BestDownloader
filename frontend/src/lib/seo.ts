@@ -12,13 +12,13 @@ export type PageMetadata = {
 
 const staticPageMetadata: Record<string, PageMetadata> = {
   '/': {
-    title: 'Online Video Downloader for Reels & Shorts | ReelFetch',
+    title: 'Video Downloader for Facebook, YouTube, TikTok, Instagram, X & Pinterest | ReelFetch',
     description: 'Paste a public Facebook, YouTube, TikTok, Instagram, X (Twitter), or Pinterest link. ReelFetch lists the download qualities that source actually returns.',
     robots: 'index,follow',
   },
   '/about': {
     title: 'About ReelFetch | Online Video Downloader',
-    description: 'ReelFetch is an independent web tool for checking public video links and saving a file when the source provides one. No account is required.',
+    description: 'ReelFetch is an independent web tool for downloading public Facebook, YouTube, TikTok, Instagram, X (Twitter), and Pinterest videos with no account required.',
     robots: 'index,follow',
   },
   '/faq': {
@@ -47,8 +47,8 @@ const staticPageMetadata: Record<string, PageMetadata> = {
     robots: 'index,follow',
   },
   '/blog': {
-    title: 'Creator & Video Production Blog — ReelFetch',
-    description: 'Expert guides, video optimization strategies, cross-platform media archiving, and creator workflows for high-quality video production.',
+    title: 'Video Downloader Guides & Creator Tips | ReelFetch',
+    description: 'Free how-to guides for downloading public Facebook, YouTube, TikTok, Instagram, X (Twitter), and Pinterest videos, plus quality, codec, and copyright tips.',
     robots: 'index,follow',
   },
   '/reelfetch-vs-snapsave': {
