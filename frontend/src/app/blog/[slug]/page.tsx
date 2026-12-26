@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Calendar, Clock, Tag } from 'lucide-react';
+import { JsonLd } from '@/components/json-ld';
 import { blogs, getBlogPostBySlug } from '@/data/blogs';
 import { buildMetadata } from '@/lib/seo';
 import { getBlogPostJsonLd, getBreadcrumbJsonLd, getFaqOnlyJsonLd } from '@/lib/structured-data';
@@ -37,20 +38,9 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(postJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-      {faqJsonLd && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-        />
-      )}
+      <JsonLd data={postJsonLd} />
+      <JsonLd data={breadcrumbJsonLd} />
+      {faqJsonLd && <JsonLd data={faqJsonLd} />}
 
       <article className="rf-article-wrapper">
         <header className="rf-article-header">
