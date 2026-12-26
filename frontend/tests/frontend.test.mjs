@@ -1088,3 +1088,42 @@ test('on-page SEO update: homepage title/OG/Twitter/H1/featureList, /blog title/
   }
   walk(appDir);
 });
+
+
+test('every built HTML page has at most one JSON-LD node per @type (zero duplicate FAQPage/HowTo/BreadcrumbList/BlogPosting/Organization/WebSite/WebApplication)', () => {
+  const appDir = path.join(root, '.next/server/app');
+  const htmlFiles = [];
+  (function walk(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith('.html')) htmlFiles.push(full);
+    }
+  })(appDir);
+  assert.ok(htmlFiles.length >= 35, `Expected built HTML pages, found ${htmlFiles.length}`);
+
+  const checkedTypes = ['FAQPage', 'HowTo', 'BreadcrumbList', 'BlogPosting', 'WebApplication', 'Organization', 'WebSite'];
+  for (const file of htmlFiles) {
+    const rel = path.relative(appDir, file);
+    const html = fs.readFileSync(file, 'utf8');
+    const scripts = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
+    const counts = Object.create(null);
+    const walkJson = (obj) => {
+      if (!obj || typeof obj !== 'object') return;
+      if (Array.isArray(obj)) {
+        for (const item of obj) walkJson(item);
+        return;
+      }
+      if (typeof obj['@type'] === 'string' && checkedTypes.includes(obj['@type'])) {
+        counts[obj['@type']] = (counts[obj['@type']] || 0) + 1;
+      }
+      for (const val of Object.values(obj)) walkJson(val);
+    };
+    for (const m of scripts) {
+      walkJson(JSON.parse(m[1]));
+    }
+    for (const [type, count] of Object.entries(counts)) {
+      assert.equal(count, 1, `Duplicate JSON-LD @type "${type}" (${count}x) in ${rel}`);
+    }
+  }
+});

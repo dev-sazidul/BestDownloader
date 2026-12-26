@@ -58,15 +58,11 @@ export function getBlogPostJsonLd(post: BlogPost) {
     },
     author: post.authorName
       ? [
-          { '@type': 'Organization', name: 'FutureSolutionAI', url: `${DEFAULT_SITE_URL}/` },
+          { '@id': `${DEFAULT_SITE_URL}/#organization` },
           { '@type': 'Person', name: post.authorName },
         ]
-      : {
-          '@type': 'Organization',
-          name: 'FutureSolutionAI Editorial Team',
-          url: 'https://futuresolutionai.com',
-        },
-    publisher: PARENT_ORGANIZATION,
+      : { '@id': `${DEFAULT_SITE_URL}/#organization` },
+    publisher: { '@id': `${DEFAULT_SITE_URL}/#organization` },
     keywords: post.tags.join(', '),
     articleSection: post.category,
     inLanguage: 'en-US',
