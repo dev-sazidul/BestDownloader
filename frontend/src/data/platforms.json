@@ -117,7 +117,7 @@
       "headline": "Download public YouTube videos and Shorts",
       "intro": "Paste a public youtube.com/watch, youtube.com/shorts, or youtu.be link to inspect the real video tiers YouTube returns. For 1080p and higher adaptive streams, ReelFetch automatically merges separate video and audio into a single MP4 with FFmpeg.",
       "directAnswer": "ReelFetch saves public YouTube videos and Shorts in your browser with selectable resolutions up to 2160p when YouTube provides them. Separate DASH video and audio tracks are merged into MP4 via FFmpeg automatically; private, age-gated, and members-only videos are not supported.",
-      "lastTested": "December 20, 2026 — Verified against public YouTube watch videos and Shorts without login.",
+      "lastTested": "December 27, 2026 — Verified locally against public YouTube watch videos and Shorts without login (multi-client fallback and lookup cache enabled).",
       "supportedFormats": [
         {
           "label": "Standard Watch URL",

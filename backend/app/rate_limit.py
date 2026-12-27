@@ -82,9 +82,16 @@ class ThrottleResult:
 
 
 class Throttler:
-    def __init__(self, ttl_ms: int, limit: int, clock: Callable[[], float] = lambda: time.monotonic() * 1000):
+    def __init__(
+        self,
+        ttl_ms: int,
+        limit: int,
+        clock: Callable[[], float] = lambda: time.monotonic() * 1000,
+        route_limits: dict[str, int] | None = None,
+    ):
         self._ttl = ttl_ms
         self._limit = limit
+        self._route_limits = dict(route_limits or {})
         self._clock = clock
         self._buckets: dict[tuple[str, str], _Bucket] = {}
         self._calls = 0
@@ -94,22 +101,23 @@ class Throttler:
         self._calls += 1
         if self._calls % 1000 == 0:
             self._purge(now)
+        route_limit = self._route_limits.get(route, self._limit)
         bucket = self._buckets.setdefault((route, client), _Bucket())
         while bucket.hits and bucket.hits[0] <= now - self._ttl:
             bucket.hits.popleft()
 
         if bucket.blocked_until > now:
-            return ThrottleResult(True, self._limit, 0, self._seconds(bucket.blocked_until - now), self._seconds(bucket.blocked_until - now))
+            return ThrottleResult(True, route_limit, 0, self._seconds(bucket.blocked_until - now), self._seconds(bucket.blocked_until - now))
         if bucket.blocked_until:
             bucket.blocked_until = 0.0
             bucket.hits.clear()
 
         bucket.hits.append(now)
         reset = self._seconds(bucket.hits[0] + self._ttl - now)
-        if len(bucket.hits) > self._limit:
+        if len(bucket.hits) > route_limit:
             bucket.blocked_until = now + self._ttl
-            return ThrottleResult(True, self._limit, 0, reset, self._seconds(self._ttl))
-        return ThrottleResult(False, self._limit, max(0, self._limit - len(bucket.hits)), reset)
+            return ThrottleResult(True, route_limit, 0, reset, self._seconds(self._ttl))
+        return ThrottleResult(False, route_limit, max(0, route_limit - len(bucket.hits)), reset)
 
     def _purge(self, now: float) -> None:
         stale = [key for key, bucket in self._buckets.items() if bucket.blocked_until <= now and (not bucket.hits or bucket.hits[-1] <= now - self._ttl)]

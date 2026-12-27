@@ -29,7 +29,9 @@ class AppConfig:
     max_download_bytes: int = 536_870_912
     rate_limit_ttl_ms: int = 60_000
     rate_limit_limit: int = 60
+    lookup_rate_limit_limit: int = 15
     lookup_ttl_ms: int = 600_000
+    lookup_cache_ttl_ms: int = 180_000
     enable_yt_dlp: bool = True
     ytdlp_cookies_file: str = ''
     ytdlp_youtube_player_client: str = ''
@@ -97,7 +99,9 @@ def load_config(env: Mapping[str, str]) -> AppConfig:
         max_download_bytes=_integer(env, 'MAX_DOWNLOAD_BYTES', 536_870_912),
         rate_limit_ttl_ms=_integer(env, 'RATE_LIMIT_TTL_MS', 60_000),
         rate_limit_limit=_integer(env, 'RATE_LIMIT_LIMIT', 60),
+        lookup_rate_limit_limit=_integer(env, 'LOOKUP_RATE_LIMIT_LIMIT', 15),
         lookup_ttl_ms=_integer(env, 'LOOKUP_TTL_MS', 600_000),
+        lookup_cache_ttl_ms=_integer(env, 'LOOKUP_CACHE_TTL_MS', 180_000),
         enable_yt_dlp=enable_yt_dlp,
         ytdlp_cookies_file=_trimmed(env, 'YTDLP_COOKIES_FILE'),
         ytdlp_youtube_player_client=_trimmed(env, 'YTDLP_YOUTUBE_PLAYER_CLIENT'),

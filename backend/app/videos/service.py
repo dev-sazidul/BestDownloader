@@ -6,7 +6,7 @@ import re
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Any
-from urllib.parse import urlunsplit
+from urllib.parse import SplitResult, parse_qs, urlunsplit
 
 from app.config import AppConfig
 from app.errors import ApiError
@@ -17,10 +17,30 @@ from app.providers.registry import future_platform_providers, select_provider
 from app.providers.ytdlp_provider import YtDlpVideoProvider
 from app.security.media_stream import open_allowed_media
 from app.security.url_safety import ensure_public_dns_host, redact_url, url_host
-from app.videos.store import DownloadJobStore, LookupStore, StoredLookup, to_public_lookup
+from app.videos.store import DownloadJobStore, LookupCache, LookupStore, StoredLookup, to_public_lookup
 
 logger = logging.getLogger('VideosService')
 _RECORD_ID = re.compile(r'[a-f0-9]{32}')
+_YOUTUBE_VIDEO_ID = re.compile(r'^[A-Za-z0-9_-]{11}$')
+
+
+def _lookup_cache_key(url: SplitResult) -> str:
+    host = (url.hostname or '').lower().strip('.')
+    if host in ('youtu.be', 'youtube.com', 'youtube-nocookie.com') or host.endswith('.youtube.com'):
+        segments = [seg for seg in (url.path or '').split('/') if seg]
+        vid: str | None = None
+        if host == 'youtu.be' and segments:
+            vid = segments[0]
+        elif segments and segments[0] in ('shorts', 'embed', 'live') and len(segments) >= 2:
+            vid = segments[1]
+        else:
+            qs = parse_qs(url.query or '')
+            if qs.get('v'):
+                vid = qs['v'][0]
+        if vid and _YOUTUBE_VIDEO_ID.fullmatch(vid):
+            return f'youtube:{vid}'
+    normalized = urlunsplit((url.scheme.lower(), url.netloc.lower(), url.path, url.query, ''))
+    return f'url:{normalized}'
 
 
 @dataclass
@@ -40,10 +60,12 @@ class VideosService:
         lookups: LookupStore | None = None,
         jobs: DownloadJobStore | None = None,
         ytdlp: YtDlpVideoProvider | None = None,
+        lookup_cache: LookupCache | None = None,
     ):
         self._config = config
         self._media_client_factory = media_client_factory
         self._lookups = lookups or LookupStore()
+        self._lookup_cache = lookup_cache or LookupCache()
         self._jobs = jobs or DownloadJobStore()
         self._job_locks: dict[str, asyncio.Lock] = {}
         self._facebook_provider = facebook
@@ -64,8 +86,15 @@ class VideosService:
     async def lookup(self, raw_url: str) -> dict[str, Any]:
         url, provider = select_provider(raw_url, self._providers)
         await ensure_public_dns_host(url_host(url), url.port or (443 if url.scheme.lower() == 'https' else 80))
+        cache_key = _lookup_cache_key(url)
+        cached = self._lookup_cache.get(cache_key)
+        if cached is not None:
+            stored = self._lookups.save(cached, self._config.lookup_ttl_ms)
+            logger.info('lookup cache hit platform=%s qualities=%s', cached.platform, len(cached.qualities))
+            return to_public_lookup(stored)
         logger.info('lookup start platform=%s url=%s', provider.platform, redact_url(urlunsplit(url)))
         result = await provider.lookup(url)
+        self._lookup_cache.put(cache_key, result, self._config.lookup_cache_ttl_ms)
         stored = self._lookups.save(result, self._config.lookup_ttl_ms)
         logger.info('lookup stored platform=%s qualities=%s', provider.platform, len(result.qualities))
         return to_public_lookup(stored)

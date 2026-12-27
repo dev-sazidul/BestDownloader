@@ -35,6 +35,12 @@ SUPPORTED_HOSTS = [
 ]
 
 STANDARD_HEIGHTS = (2160, 1440, 1080, 720, 480, 360, 240, 144)
+YOUTUBE_PLAYER_CLIENT_CHAIN: tuple[str, ...] = (
+    'android_vr,visionos',
+    'tv_downgraded,ios_producer',
+    'web_embedded,mweb,web_safari',
+)
+_RETRYABLE_YOUTUBE_ERROR_CODES = frozenset({'PROVIDER_BLOCKED', 'PROVIDER_UNAVAILABLE'})
 _INSTAGRAM_SHORTCODE = re.compile(r'^[A-Za-z0-9_-]{5,64}$')
 _INSTAGRAM_MEDIA_TYPES = frozenset({'reel', 'reels', 'p', 'tv'})
 _INSTAGRAM_NON_USERNAME_PREFIXES = frozenset({'share', 'stories', 'explore', 'accounts', 'direct', 'api', 'reel', 'reels', 'p', 'tv'})
@@ -422,9 +428,10 @@ class YtDlpVideoProvider:
     hosts = SUPPORTED_HOSTS
     unavailable_message = 'yt-dlp video downloader is not available.'
 
-    def __init__(self, config: AppConfig):
+    def __init__(self, config: AppConfig, retry_backoff_seconds: float = 1.5):
         self._config = config
         self._download_semaphore = asyncio.Semaphore(max(1, config.max_concurrent_downloads))
+        self._retry_backoff_seconds = max(0.0, retry_backoff_seconds)
 
     def is_configured(self) -> bool:
         return True
@@ -478,6 +485,45 @@ class YtDlpVideoProvider:
             raise map_ytdlp_error(stderr.decode('utf-8', errors='replace'), platform=platform)
         return stdout, stderr
 
+    def _youtube_client_plan(self) -> list[str | None]:
+        if self._config.ytdlp_youtube_player_client:
+            return [self._config.ytdlp_youtube_player_client]
+        return list(YOUTUBE_PLAYER_CLIENT_CHAIN)
+
+    async def _run_with_platform_fallback(
+        self,
+        platform: str,
+        tail_args: list[str],
+        timeout_seconds: float,
+    ) -> tuple[bytes, bytes]:
+        if platform != 'youtube':
+            args = [*self._base_args(platform=platform), *tail_args]
+            return await self._run_subprocess(args, timeout_seconds, platform=platform)
+
+        clients = self._youtube_client_plan()
+        last_error: ApiError | None = None
+
+        for client in clients:
+            args = [*self._base_args(platform='youtube', extra_extractor_args=client), *tail_args]
+            try:
+                return await self._run_subprocess(args, timeout_seconds, platform='youtube')
+            except ApiError as err:
+                if err.code not in _RETRYABLE_YOUTUBE_ERROR_CODES:
+                    raise
+                last_error = err
+                logger.warning('youtube player_client=%s blocked/limited code=%s; trying next fallback', client or 'default', err.code)
+
+        # One final retry with backoff after cycling through the fallback chain.
+        if last_error is not None:
+            if self._retry_backoff_seconds > 0:
+                await asyncio.sleep(self._retry_backoff_seconds)
+            retry_client = clients[0]
+            retry_args = [*self._base_args(platform='youtube', extra_extractor_args=retry_client), *tail_args]
+            logger.info('youtube final backoff retry player_client=%s after %.1fs', retry_client or 'default', self._retry_backoff_seconds)
+            return await self._run_subprocess(retry_args, timeout_seconds, platform='youtube')
+
+        raise ApiError(503, 'PROVIDER_BLOCKED', 'YouTube is temporarily blocking this request, please try again shortly.')
+
     async def lookup(self, page_url: SplitResult) -> ProviderLookup:
         url_str = urlunsplit(page_url)
         platform = detect_platform_from_hostname(page_url.hostname or '')
@@ -487,17 +533,13 @@ class YtDlpVideoProvider:
             validate_x_url(page_url)
         elif platform == 'pinterest':
             validate_pinterest_url(page_url)
-        args = [*self._base_args(platform=platform), '--dump-single-json', url_str]
 
         try:
-            try:
-                stdout, _ = await self._run_subprocess(args, self._config.request_timeout_ms / 1000, platform=platform)
-            except ApiError as err:
-                if platform == 'youtube' and err.code == 'PROVIDER_BLOCKED' and not self._config.ytdlp_youtube_player_client:
-                    fallback_args = [*self._base_args(platform=platform, extra_extractor_args='mweb,web_safari'), '--dump-single-json', url_str]
-                    stdout, _ = await self._run_subprocess(fallback_args, self._config.request_timeout_ms / 1000, platform=platform)
-                else:
-                    raise
+            stdout, _ = await self._run_with_platform_fallback(
+                platform=platform,
+                tail_args=['--dump-single-json', url_str],
+                timeout_seconds=self._config.request_timeout_ms / 1000,
+            )
             info = json.loads(stdout.decode('utf-8', errors='replace'))
         except TimeoutError:
             raise ApiError(504, 'PROVIDER_TIMEOUT', 'The video provider timed out.') from None
@@ -553,8 +595,7 @@ class YtDlpVideoProvider:
         temp_dir = tempfile.gettempdir()
         out_template = os.path.join(temp_dir, f'rf_{job_id}_%(id)s.%(ext)s')
         format_spec = build_format_selector(quality_id)
-        args = [
-            *self._base_args(platform=platform),
+        tail_args = [
             '--format',
             format_spec,
             '--merge-output-format',
@@ -568,25 +609,11 @@ class YtDlpVideoProvider:
 
         async with self._download_semaphore:
             try:
-                try:
-                    await self._run_subprocess(args, timeout_ms / 1000, platform=platform)
-                except ApiError as err:
-                    if platform == 'youtube' and err.code == 'PROVIDER_BLOCKED' and not self._config.ytdlp_youtube_player_client:
-                        fallback_args = [
-                            *self._base_args(platform=platform, extra_extractor_args='mweb,web_safari'),
-                            '--format',
-                            format_spec,
-                            '--merge-output-format',
-                            'mp4',
-                            '--max-filesize',
-                            str(max_bytes),
-                            '--output',
-                            out_template,
-                            url,
-                        ]
-                        await self._run_subprocess(fallback_args, timeout_ms / 1000, platform=platform)
-                    else:
-                        raise
+                await self._run_with_platform_fallback(
+                    platform=platform,
+                    tail_args=tail_args,
+                    timeout_seconds=timeout_ms / 1000,
+                )
             except TimeoutError:
                 self._cleanup_pattern(temp_dir, job_id)
                 raise ApiError(504, 'PROVIDER_TIMEOUT', 'The video file host did not respond before the timeout.') from None
