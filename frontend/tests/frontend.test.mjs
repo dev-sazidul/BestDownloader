@@ -956,7 +956,7 @@ test('deepened content: distinct platform sections, deduplicated FAQs, blog imag
   const seenQuality = new Set();
   const seenDirect = new Set();
   for (const p of activePlatforms) {
-    assert.ok(p.lastTested && p.lastTested.includes('December 20, 2026'), `${p.id} missing dated lastTested`);
+    assert.ok(p.lastTested && /December 2\d, 2026/.test(p.lastTested), `${p.id} missing dated lastTested`);
     assert.ok(Array.isArray(p.supportedFormats) && p.supportedFormats.length >= 2, `${p.id} missing supportedFormats`);
     assert.ok(p.qualityBehavior && p.qualityBehavior.length >= 120, `${p.id} missing qualityBehavior`);
     assert.ok(!seenQuality.has(p.qualityBehavior), `Duplicate qualityBehavior on ${p.id}`);

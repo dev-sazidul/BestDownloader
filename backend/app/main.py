@@ -47,7 +47,12 @@ def create_app(config: AppConfig | None = None, client_factory: ClientFactory = 
     # Interactive docs are off: this is an internal service and its routes are documented in docs/FEATURES.md.
     app = FastAPI(title='ReelFetch API', docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.config = config
-    app.state.throttler = Throttler(config.rate_limit_ttl_ms, config.rate_limit_limit)
+    lookup_limit = min(config.rate_limit_limit, config.lookup_rate_limit_limit)
+    app.state.throttler = Throttler(
+        config.rate_limit_ttl_ms,
+        config.rate_limit_limit,
+        route_limits={'lookup': lookup_limit},
+    )
     app.state.videos = VideosService(config, FacebookVideoProvider(config, client_factory), media_client_factory=client_factory)
 
     install_exception_handlers(app)

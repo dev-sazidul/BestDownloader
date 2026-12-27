@@ -223,7 +223,8 @@ def test_ytdlp_youtube_bot_block_retries_with_fallback_client():
 
     assert lookup.title == 'Me at the zoo'
     assert len(calls) == 2
-    assert 'youtube:player_client=mweb,web_safari' in calls[1]
+    assert 'youtube:player_client=android_vr,visionos' in calls[0]
+    assert 'youtube:player_client=tv_downgraded,ios_producer' in calls[1]
 
 
 def test_videos_service_full_ytdlp_flow():
@@ -295,7 +296,8 @@ def test_ytdlp_youtube_bot_block_retries_with_fallback_client():
 
     assert lookup.title == 'Me at the zoo'
     assert len(calls) == 2
-    assert 'youtube:player_client=mweb,web_safari' in calls[1]
+    assert 'youtube:player_client=android_vr,visionos' in calls[0]
+    assert 'youtube:player_client=tv_downgraded,ios_producer' in calls[1]
 
 
 
@@ -589,3 +591,98 @@ def test_reddit_is_disabled_in_supported_hosts_and_health():
 
     assert 'reddit.com' not in SUPPORTED_HOSTS
     assert 'redd.it' not in SUPPORTED_HOSTS
+
+
+def test_youtube_player_client_fallback_chain_and_backoff_retry():
+    from app.providers.ytdlp_provider import YOUTUBE_PLAYER_CLIENT_CHAIN
+
+    app_cfg = config(enable_yt_dlp=True)
+    provider = YtDlpVideoProvider(app_cfg, retry_backoff_seconds=0.0)
+    calls: list[list[str]] = []
+    yt_info = {
+        'id': 'jNQXAC9IVRw',
+        'title': 'Me at the zoo',
+        'formats': [{'width': 320, 'height': 240, 'vcodec': 'avc1', 'filesize': 500_000}],
+    }
+
+    async def fake_subproc(args, _timeout, platform='video'):
+        calls.append(args)
+        if len(calls) < 3:
+            raise ApiError(503, 'PROVIDER_BLOCKED', 'YouTube is temporarily blocking this request, please try again shortly.')
+        return json.dumps(yt_info).encode(), b''
+
+    with patch.object(provider, '_run_subprocess', side_effect=fake_subproc):
+        res = run(provider.lookup(urlsplit('https://www.youtube.com/watch?v=jNQXAC9IVRw')))
+
+    assert res.video_id == 'jNQXAC9IVRw'
+    assert len(calls) == 3
+    for idx, expected_client in enumerate(YOUTUBE_PLAYER_CLIENT_CHAIN):
+        assert f'youtube:player_client={expected_client}' in calls[idx]
+
+
+def test_youtube_final_backoff_retry_then_honest_503_and_no_retry_on_private():
+    app_cfg = config(enable_yt_dlp=True)
+    provider = YtDlpVideoProvider(app_cfg, retry_backoff_seconds=0.0)
+    calls: list[list[str]] = []
+
+    async def always_blocked(args, _timeout, platform='video'):
+        calls.append(args)
+        raise ApiError(503, 'PROVIDER_BLOCKED', 'YouTube is temporarily blocking this request, please try again shortly.')
+
+    with patch.object(provider, '_run_subprocess', side_effect=always_blocked):
+        with pytest.raises(ApiError) as exc:
+            run(provider.lookup(urlsplit('https://www.youtube.com/watch?v=jNQXAC9IVRw')))
+    assert exc.value.status_code == 503
+    assert exc.value.code == 'PROVIDER_BLOCKED'
+    # 3 fallback clients + 1 final backoff retry = 4 attempts total
+    assert len(calls) == 4
+
+    # Private / login-only errors must NOT retry
+    private_calls: list[list[str]] = []
+
+    async def always_private(args, _timeout, platform='video'):
+        private_calls.append(args)
+        raise ApiError(403, 'LOGIN_REQUIRED', 'This video requires login or is private/restricted on the source platform.')
+
+    with patch.object(provider, '_run_subprocess', side_effect=always_private):
+        with pytest.raises(ApiError) as priv_exc:
+            run(provider.lookup(urlsplit('https://www.youtube.com/watch?v=jNQXAC9IVRw')))
+    assert priv_exc.value.status_code == 403
+    assert priv_exc.value.code == 'LOGIN_REQUIRED'
+    assert len(private_calls) == 1
+
+
+def test_lookup_cache_reuses_successful_youtube_lookup_across_url_variants_and_stricter_lookup_rate_limit():
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+    from app.providers.base import ProviderLookup, VideoQuality
+
+    app = create_app(config(enable_yt_dlp=True, rate_limit_limit=60, lookup_rate_limit_limit=3, lookup_cache_ttl_ms=180_000))
+    mock_lookup = AsyncMock(
+        return_value=ProviderLookup(
+            platform='youtube',
+            video_id='jNQXAC9IVRw',
+            source_label='yt-dlp (Youtube)',
+            qualities=[VideoQuality(id='240p', label='240p', available=True)],
+            reported_formats=[{'width': 320, 'height': 240}],
+            title='Me at the zoo',
+            webpage_url='https://www.youtube.com/watch?v=jNQXAC9IVRw',
+        )
+    )
+    app.state.videos._ytdlp_provider.lookup = mock_lookup
+
+    with TestClient(app) as client:
+        r1 = client.post('/api/videos/lookup', json={'url': 'https://www.youtube.com/watch?v=jNQXAC9IVRw'})
+        assert r1.status_code == 201
+        assert r1.headers['x-ratelimit-limit'] == '3'
+        # Equivalent Shorts and youtu.be URLs hit the same 3-minute cache entry
+        r2 = client.post('/api/videos/lookup', json={'url': 'https://www.youtube.com/shorts/jNQXAC9IVRw'})
+        assert r2.status_code == 201
+        r3 = client.post('/api/videos/lookup', json={'url': 'https://youtu.be/jNQXAC9IVRw'})
+        assert r3.status_code == 201
+        # Only 1 upstream yt-dlp call made across all 3 equivalent YouTube URLs!
+        assert mock_lookup.await_count == 1
+        # 4th lookup within window hits stricter per-IP lookup rate limit (3/min), while health stays open
+        r4 = client.post('/api/videos/lookup', json={'url': 'https://www.youtube.com/watch?v=aqz-KE-bpKQ'})
+        assert r4.status_code == 429
+        assert client.get('/api/health').status_code == 200

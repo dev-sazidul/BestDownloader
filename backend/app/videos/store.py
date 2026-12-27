@@ -44,6 +44,42 @@ class DownloadJob:
     error_message: str | None = None
 
 
+@dataclass
+class _CachedLookup:
+    lookup: ProviderLookup
+    expires_at: float
+
+
+class LookupCache:
+    """Short-lived URL-keyed cache of successful lookups to reduce repeated upstream requests."""
+
+    def __init__(self, clock: Clock = _now_ms, max_entries: int = 500):
+        self._entries: dict[str, _CachedLookup] = {}
+        self._clock = clock
+        self._max_entries = max_entries
+
+    def get(self, key: str) -> ProviderLookup | None:
+        self._purge()
+        entry = self._entries.get(key)
+        if entry is None or entry.expires_at <= self._clock():
+            return None
+        return entry.lookup
+
+    def put(self, key: str, lookup: ProviderLookup, ttl_ms: int) -> None:
+        if ttl_ms <= 0:
+            return
+        self._purge()
+        while len(self._entries) >= self._max_entries:
+            oldest_key = next(iter(self._entries))
+            del self._entries[oldest_key]
+        self._entries[key] = _CachedLookup(lookup=lookup, expires_at=self._clock() + ttl_ms)
+
+    def _purge(self) -> None:
+        now = self._clock()
+        for key in [k for k, entry in self._entries.items() if entry.expires_at <= now]:
+            del self._entries[key]
+
+
 class LookupStore:
     """
     In-process lookup records. A shared store (for example Redis) can replace this class
@@ -140,4 +176,4 @@ def to_public_lookup(record: StoredLookup) -> dict[str, Any]:
     return data
 
 
-__all__ = ['DownloadJob', 'DownloadJobStore', 'LookupStore', 'StoredLookup', 'to_public_lookup']
+__all__ = ['DownloadJob', 'DownloadJobStore', 'LookupCache', 'LookupStore', 'StoredLookup', 'to_public_lookup']
