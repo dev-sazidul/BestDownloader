@@ -36,6 +36,7 @@ class AppConfig:
     ytdlp_cookies_file: str = ''
     ytdlp_youtube_player_client: str = ''
     ytdlp_youtube_po_token: str = ''
+    ytdlp_pot_provider_base_url: str = ''
     max_concurrent_downloads: int = 4
     trusted_proxies: tuple[str, ...] = ('127.0.0.1', '::1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16')
 
@@ -106,6 +107,7 @@ def load_config(env: Mapping[str, str]) -> AppConfig:
         ytdlp_cookies_file=_trimmed(env, 'YTDLP_COOKIES_FILE'),
         ytdlp_youtube_player_client=_trimmed(env, 'YTDLP_YOUTUBE_PLAYER_CLIENT'),
         ytdlp_youtube_po_token=_trimmed(env, 'YTDLP_YOUTUBE_PO_TOKEN'),
+        ytdlp_pot_provider_base_url=_trimmed(env, 'YTDLP_POT_PROVIDER_BASE_URL'),
         max_concurrent_downloads=_integer(env, 'MAX_CONCURRENT_DOWNLOADS', 4),
         trusted_proxies=trusted_proxies,
     )

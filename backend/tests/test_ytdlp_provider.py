@@ -607,7 +607,7 @@ def test_youtube_player_client_fallback_chain_and_backoff_retry():
 
     async def fake_subproc(args, _timeout, platform='video'):
         calls.append(args)
-        if len(calls) < 3:
+        if len(calls) < 4:
             raise ApiError(503, 'PROVIDER_BLOCKED', 'YouTube is temporarily blocking this request, please try again shortly.')
         return json.dumps(yt_info).encode(), b''
 
@@ -615,7 +615,7 @@ def test_youtube_player_client_fallback_chain_and_backoff_retry():
         res = run(provider.lookup(urlsplit('https://www.youtube.com/watch?v=jNQXAC9IVRw')))
 
     assert res.video_id == 'jNQXAC9IVRw'
-    assert len(calls) == 3
+    assert len(calls) == 4
     for idx, expected_client in enumerate(YOUTUBE_PLAYER_CLIENT_CHAIN):
         assert f'youtube:player_client={expected_client}' in calls[idx]
 
@@ -634,8 +634,8 @@ def test_youtube_final_backoff_retry_then_honest_503_and_no_retry_on_private():
             run(provider.lookup(urlsplit('https://www.youtube.com/watch?v=jNQXAC9IVRw')))
     assert exc.value.status_code == 503
     assert exc.value.code == 'PROVIDER_BLOCKED'
-    # 3 fallback clients + 1 final backoff retry = 4 attempts total
-    assert len(calls) == 4
+    # 4 fallback clients + 1 final backoff retry = 5 attempts total
+    assert len(calls) == 5
 
     # Private / login-only errors must NOT retry
     private_calls: list[list[str]] = []
@@ -686,3 +686,67 @@ def test_lookup_cache_reuses_successful_youtube_lookup_across_url_variants_and_s
         r4 = client.post('/api/videos/lookup', json={'url': 'https://www.youtube.com/watch?v=aqz-KE-bpKQ'})
         assert r4.status_code == 429
         assert client.get('/api/health').status_code == 200
+
+
+def test_youtube_pot_provider_wired_only_for_pot_clients_and_graceful_when_unreachable():
+    app_cfg = config(enable_yt_dlp=True, ytdlp_pot_provider_base_url='http://pot-provider:4416/')
+    provider = YtDlpVideoProvider(app_cfg, retry_backoff_seconds=0.0)
+    calls: list[list[str]] = []
+    yt_info = {
+        'id': 'jNQXAC9IVRw',
+        'title': 'Me at the zoo',
+        'formats': [{'width': 320, 'height': 240, 'vcodec': 'avc1'}],
+    }
+
+    async def fail_first_two(args, _timeout, platform='video'):
+        calls.append(args)
+        if len(calls) <= 2:
+            raise ApiError(503, 'PROVIDER_BLOCKED', 'YouTube is temporarily blocking this request, please try again shortly.')
+        return json.dumps(yt_info).encode(), b''
+
+    with patch.object(provider, '_is_pot_provider_reachable', new=AsyncMock(return_value=True)), patch.object(
+        provider, '_run_subprocess', side_effect=fail_first_two
+    ):
+        res = run(provider.lookup(urlsplit('https://www.youtube.com/watch?v=jNQXAC9IVRw')))
+
+    assert res.video_id == 'jNQXAC9IVRw'
+    assert len(calls) == 3
+    # android_vr,visionos and tv_downgraded,ios_producer run first WITHOUT pot-provider arg
+    assert 'youtubepot-bgutilhttp:base_url=http://pot-provider:4416' not in calls[0]
+    assert 'youtubepot-bgutilhttp:base_url=http://pot-provider:4416' not in calls[1]
+    # mweb,web_safari receives the bgutil HTTP base_url arg
+    assert 'youtube:player_client=mweb,web_safari' in calls[2]
+    assert 'youtubepot-bgutilhttp:base_url=http://pot-provider:4416' in calls[2]
+
+    # When sidecar is unreachable, graceful fallback still runs without crashing and omits base_url
+    calls_down: list[list[str]] = []
+
+    async def fail_first_two_down(args, _timeout, platform='video'):
+        calls_down.append(args)
+        if len(calls_down) <= 2:
+            raise ApiError(503, 'PROVIDER_BLOCKED', 'YouTube is temporarily blocking this request, please try again shortly.')
+        return json.dumps(yt_info).encode(), b''
+
+    with patch.object(provider, '_is_pot_provider_reachable', new=AsyncMock(return_value=False)), patch.object(
+        provider, '_run_subprocess', side_effect=fail_first_two_down
+    ):
+        res2 = run(provider.lookup(urlsplit('https://www.youtube.com/watch?v=jNQXAC9IVRw')))
+    assert res2.video_id == 'jNQXAC9IVRw'
+    assert all('youtubepot-bgutilhttp' not in arg for arg in calls_down[2])
+
+    # Non-YouTube platforms must NEVER invoke pot-provider check or pass pot-provider args
+    non_yt_calls: list[list[str]] = []
+    pot_mock = AsyncMock(return_value=True)
+    fb_info = {'id': '12345', 'title': 'FB clip', 'formats': [{'width': 720, 'height': 1280, 'vcodec': 'avc1'}]}
+
+    async def fake_fb(args, _timeout, platform='video'):
+        non_yt_calls.append(args)
+        return json.dumps(fb_info).encode(), b''
+
+    with patch.object(provider, '_is_pot_provider_reachable', new=pot_mock), patch.object(
+        provider, '_run_subprocess', side_effect=fake_fb
+    ):
+        fb_res = run(provider.lookup(urlsplit('https://www.facebook.com/watch/?v=12345')))
+    assert fb_res.platform == 'facebook'
+    assert pot_mock.await_count == 0
+    assert all('youtubepot-bgutilhttp' not in arg for arg in non_yt_calls[0])
