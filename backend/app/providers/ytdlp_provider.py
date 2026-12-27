@@ -8,10 +8,13 @@ import re
 import shutil
 import sys
 import tempfile
+import time
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import SplitResult, urlunsplit
+
+import httpx
 
 from app.config import AppConfig
 from app.errors import ApiError
@@ -38,8 +41,12 @@ STANDARD_HEIGHTS = (2160, 1440, 1080, 720, 480, 360, 240, 144)
 YOUTUBE_PLAYER_CLIENT_CHAIN: tuple[str, ...] = (
     'android_vr,visionos',
     'tv_downgraded,ios_producer',
-    'web_embedded,mweb,web_safari',
+    'mweb,web_safari',
+    'web_embedded',
 )
+_YOUTUBE_POT_CLIENTS = frozenset({'mweb,web_safari', 'web_embedded'})
+_POT_PING_TIMEOUT_SECONDS = 2.0
+_POT_HEALTH_CACHE_TTL_SECONDS = 30.0
 _RETRYABLE_YOUTUBE_ERROR_CODES = frozenset({'PROVIDER_BLOCKED', 'PROVIDER_UNAVAILABLE'})
 _INSTAGRAM_SHORTCODE = re.compile(r'^[A-Za-z0-9_-]{5,64}$')
 _INSTAGRAM_MEDIA_TYPES = frozenset({'reel', 'reels', 'p', 'tv'})
@@ -432,11 +439,36 @@ class YtDlpVideoProvider:
         self._config = config
         self._download_semaphore = asyncio.Semaphore(max(1, config.max_concurrent_downloads))
         self._retry_backoff_seconds = max(0.0, retry_backoff_seconds)
+        self._pot_health_checked_at: float = 0.0
+        self._pot_health_ok: bool = False
 
     def is_configured(self) -> bool:
         return True
 
-    def _base_args(self, platform: str = 'video', extra_extractor_args: str | None = None) -> list[str]:
+    async def _is_pot_provider_reachable(self) -> bool:
+        base_url = self._config.ytdlp_pot_provider_base_url.rstrip('/')
+        if not base_url:
+            return False
+        now = time.monotonic()
+        if self._pot_health_checked_at and (now - self._pot_health_checked_at) < _POT_HEALTH_CACHE_TTL_SECONDS:
+            return self._pot_health_ok
+        ok = False
+        try:
+            async with httpx.AsyncClient(timeout=_POT_PING_TIMEOUT_SECONDS) as client:
+                resp = await client.get(f'{base_url}/ping')
+                ok = resp.status_code == 200
+        except Exception as exc:
+            logger.warning('bgutil pot-provider unreachable at %s/ping (%s); falling back without PO token', base_url, type(exc).__name__)
+        self._pot_health_checked_at = now
+        self._pot_health_ok = ok
+        return ok
+
+    def _base_args(
+        self,
+        platform: str = 'video',
+        extra_extractor_args: str | None = None,
+        pot_base_url: str | None = None,
+    ) -> list[str]:
         args = [
             sys.executable,
             '-m',
@@ -463,6 +495,8 @@ class YtDlpVideoProvider:
                 yt_parts.append(f'po_token={self._config.ytdlp_youtube_po_token}')
             if yt_parts:
                 args.extend(['--extractor-args', f"youtube:{';'.join(yt_parts)}"])
+            if pot_base_url:
+                args.extend(['--extractor-args', f'youtubepot-bgutilhttp:base_url={pot_base_url}'])
         return args
 
     async def _run_subprocess(self, args: list[str], timeout_seconds: float, platform: str = 'video') -> tuple[bytes, bytes]:
@@ -501,10 +535,24 @@ class YtDlpVideoProvider:
             return await self._run_subprocess(args, timeout_seconds, platform=platform)
 
         clients = self._youtube_client_plan()
+        pot_base_url: str | None = None
+        pot_checked = False
         last_error: ApiError | None = None
 
         for client in clients:
-            args = [*self._base_args(platform='youtube', extra_extractor_args=client), *tail_args]
+            use_pot_url: str | None = None
+            needs_pot = (client in _YOUTUBE_POT_CLIENTS) or bool(self._config.ytdlp_youtube_player_client)
+            if needs_pot and self._config.ytdlp_pot_provider_base_url:
+                if not pot_checked:
+                    pot_checked = True
+                    if await self._is_pot_provider_reachable():
+                        pot_base_url = self._config.ytdlp_pot_provider_base_url.rstrip('/')
+                use_pot_url = pot_base_url
+
+            args = [
+                *self._base_args(platform='youtube', extra_extractor_args=client, pot_base_url=use_pot_url),
+                *tail_args,
+            ]
             try:
                 return await self._run_subprocess(args, timeout_seconds, platform='youtube')
             except ApiError as err:
@@ -517,8 +565,12 @@ class YtDlpVideoProvider:
         if last_error is not None:
             if self._retry_backoff_seconds > 0:
                 await asyncio.sleep(self._retry_backoff_seconds)
-            retry_client = clients[0]
-            retry_args = [*self._base_args(platform='youtube', extra_extractor_args=retry_client), *tail_args]
+            retry_client = 'mweb,web_safari' if (pot_base_url and 'mweb,web_safari' in clients) else clients[0]
+            retry_pot_url = pot_base_url if retry_client in _YOUTUBE_POT_CLIENTS else None
+            retry_args = [
+                *self._base_args(platform='youtube', extra_extractor_args=retry_client, pot_base_url=retry_pot_url),
+                *tail_args,
+            ]
             logger.info('youtube final backoff retry player_client=%s after %.1fs', retry_client or 'default', self._retry_backoff_seconds)
             return await self._run_subprocess(retry_args, timeout_seconds, platform='youtube')
 
