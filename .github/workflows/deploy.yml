@@ -17,7 +17,7 @@ jobs:
   deploy:
     name: Build & Deploy to VPS
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     concurrency:
       group: production-reelfetch
       cancel-in-progress: false
@@ -89,18 +89,39 @@ jobs:
             IdentityFile ~/.ssh/deploy_key
             IdentitiesOnly yes
             StrictHostKeyChecking yes
-            ServerAliveInterval 30
+            ConnectTimeout 30
+            TCPKeepAlive yes
+            ServerAliveInterval 15
+            ServerAliveCountMax 4
           EOF
           ssh vps true
 
       - name: Copy compose and images to VPS
         run: |
+          set -euo pipefail
           ssh vps "mkdir -p $(printf '%q' "$DEPLOY_PATH")"
           scp compose.yaml "vps:$DEPLOY_PATH/compose.yaml"
-          echo "Sending backend image..."
-          docker save "$BACKEND_IMAGE:$GITHUB_SHA" | gzip | ssh vps 'gunzip | docker load'
-          echo "Sending frontend image..."
-          docker save "$FRONTEND_IMAGE:$GITHUB_SHA" | gzip | ssh vps 'gunzip | docker load'
+
+          send_image() {
+            local image_ref="$1"
+            local label="$2"
+            local size
+            size=$(docker image inspect -f '{{.Size}}' "$image_ref" | awk '{printf "%.1f MB", $1/1048576}')
+            for attempt in 1 2; do
+              echo "Sending ${label} image (${size}, attempt ${attempt}/2)..."
+              if docker save "$image_ref" | gzip -1 | ssh vps 'gunzip | docker load'; then
+                echo "${label} image loaded on VPS."
+                return 0
+              fi
+              echo "::warning::${label} image transfer failed on attempt ${attempt}; retrying in 10s..."
+              sleep 10
+            done
+            echo "::error::Failed to transfer ${label} image after 2 attempts."
+            return 1
+          }
+
+          send_image "$BACKEND_IMAGE:$GITHUB_SHA" "backend"
+          send_image "$FRONTEND_IMAGE:$GITHUB_SHA" "frontend"
 
       - name: Start ReelFetch release
         run: |
@@ -114,7 +135,8 @@ jobs:
           docker tag "$frontend_image:$release" "$frontend_image:latest"
           docker image rm "$backend_image:$release" "$frontend_image:$release" >/dev/null 2>&1 || true
 
-          # Start services
+          # Pull sidecar image (pot-provider) and start services
+          docker compose pull pot-provider || true
           docker compose up -d --remove-orphans
 
           echo "Waiting for services to become healthy..."
