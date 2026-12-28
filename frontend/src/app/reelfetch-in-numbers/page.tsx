@@ -7,16 +7,16 @@ import { faqGraph } from '@/lib/structured-data';
 export const generateMetadata = () => buildMetadata('/reelfetch-in-numbers');
 
 const factRows = [
-  { label: 'Last verified', value: 'December 20, 2026' },
+  { label: 'Last verified', value: 'December 28, 2026' },
   { label: 'Official website', value: 'https://bestdownloader.site' },
   { label: 'Price', value: 'Free (no paywalls or paid tiers)' },
   { label: 'Account or login required', value: 'No' },
-  { label: 'Verified public platforms', value: '6 (Facebook, YouTube, TikTok, Instagram, X, Pinterest)' },
-  { label: 'Supported URL families', value: 'Facebook watch/reel/fb.watch; YouTube watch/shorts/youtu.be; TikTok video; Instagram /reel/, /reels/, /p/ video, /tv/; X/Twitter /status/; Pinterest /pin/ video' },
+  { label: 'Verified public platforms', value: '5 (Facebook, TikTok, Instagram, X, Pinterest)' },
+  { label: 'Supported URL families', value: 'Facebook watch/reel/fb.watch; TikTok video; Instagram /reel/, /reels/, /p/ video, /tv/; X/Twitter /status/; Pinterest /pin/ video' },
   { label: 'Maximum file size per download', value: '512 MB' },
   { label: 'In-memory lookup expiration', value: '10 minutes (600 seconds)' },
   { label: 'Per-download transfer timeout', value: '120 seconds' },
-  { label: 'Quality policy', value: 'Only real qualities returned by the source (YouTube up to 2160p when provided; FFmpeg audio/video merge into MP4 when separate)' },
+  { label: 'Quality policy', value: 'Only real qualities returned by the source (FFmpeg audio/video merge into MP4 when separate)' },
   { label: 'Watermark added by ReelFetch', value: 'None' },
   { label: 'Private / login-only / DRM videos', value: 'Not supported' },
   { label: 'Installation required', value: 'None — browser-based (optional PWA support)' },
@@ -35,7 +35,7 @@ const directoryListings = [
 const factsFaq = [
   {
     question: 'How many platforms are verified and active on ReelFetch?',
-    answer: 'Six public video platforms are verified and active as of December 20, 2026: Facebook, YouTube (including Shorts), TikTok, Instagram (public Reels and video posts), X (Twitter), and Pinterest (public video pins).',
+    answer: 'Five public video platforms are verified and active as of December 28, 2026: Facebook, TikTok, Instagram (public Reels and video posts), X (Twitter), and Pinterest (public video pins).',
   },
   {
     question: 'What are ReelFetch’s technical file size and storage limits?',
@@ -71,7 +71,7 @@ export default function ReelFetchInNumbersPage() {
           <span className="rf-eyebrow">Verified Technical Facts</span>
           <h1>ReelFetch in Numbers: Verified Technical Facts</h1>
           <p>
-            Checkable engineering facts about ReelFetch at bestdownloader.site (last verified December 20, 2026): 6 active public platforms, a 512 MB per-file limit, 10-minute lookup expiry, zero account requirement, and no hosted video archive.
+            Checkable engineering facts about ReelFetch at bestdownloader.site (last verified December 28, 2026): 5 active public platforms, a 512 MB per-file limit, 10-minute lookup expiry, zero account requirement, and no hosted video archive.
           </p>
         </div>
       </section>
@@ -99,8 +99,8 @@ export default function ReelFetchInNumbersPage() {
 
         <h2>What ReelFetch does</h2>
         <ul>
-          <li>Checks public video links from <Link href="/platform/facebook">Facebook</Link>, <Link href="/platform/youtube">YouTube</Link> (videos and Shorts), <Link href="/platform/tiktok">TikTok</Link>, <Link href="/platform/instagram">Instagram</Link> (public Reels and video posts), <Link href="/platform/x">X (Twitter)</Link>, and <Link href="/platform/pinterest">Pinterest</Link> (public video pins).</li>
-          <li>Lists only the real resolutions returned by the source platform—up to 2160p on YouTube when provided—merging separate video and audio into MP4 with FFmpeg when required.</li>
+          <li>Checks public video links from <Link href="/platform/facebook">Facebook</Link>, <Link href="/platform/tiktok">TikTok</Link>, <Link href="/platform/instagram">Instagram</Link> (public Reels and video posts), <Link href="/platform/x">X (Twitter)</Link>, and <Link href="/platform/pinterest">Pinterest</Link> (public video pins).</li>
+          <li>Lists only the real resolutions returned by the source platform, merging separate video and audio into MP4 with FFmpeg when required.</li>
           <li>Streams files directly through your browser’s download manager on Android, iPhone (Safari Files app), tablets, and desktop browsers.</li>
           <li>Deletes temporary server files immediately after transfer completes, fails, or times out.</li>
         </ul>
@@ -151,7 +151,6 @@ export default function ReelFetchInNumbersPage() {
           <nav className="rf-related" aria-label="Related ReelFetch pages">
             <Link href="/">Homepage</Link>
             <Link href="/platform/facebook">Facebook Video Downloader</Link>
-            <Link href="/platform/youtube">YouTube Video Downloader</Link>
             <Link href="/platform/tiktok">TikTok Video Downloader</Link>
             <Link href="/platform/instagram">Instagram Video Downloader</Link>
             <Link href="/platform/x">X (Twitter) Video Downloader</Link>

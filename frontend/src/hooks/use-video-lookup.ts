@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { detectPlatformUrl } from '@/data/platforms';
+import { detectPlatformUrl, getPlatformStatus } from '@/data/platforms';
 import { readInboundVideoUrl } from '@/lib/inbound-video-url';
 import type { Notice } from '@/components/download-status';
 import { classifyFacebookLink, facebookLinkLabel } from '@/services/facebook-link';
@@ -100,6 +100,17 @@ export function useVideoLookup() {
     const linkLabel = detection.platform.id === 'facebook'
       ? facebookLinkLabel(classifyFacebookLink(submittedUrl))
       : `${detection.platform.name} video`;
+
+    const platformStatus = getPlatformStatus(detection.platform.id);
+    if (platformStatus === 'Temporarily unavailable') {
+      const detail = `${linkLabel} recognized, but ${detection.platform.name} downloads are temporarily unavailable while the source blocks server requests.`;
+      await reportLookup({ outcome: 'no-provider', url: submittedUrl, linkType: linkLabel, detail });
+      setNotice({
+        kind: 'warning',
+        text: `${detection.platform.name} downloads are temporarily unavailable while ${detection.platform.name} blocks server requests. Facebook, TikTok, Instagram, X (Twitter), and Pinterest remain available.`,
+      });
+      return;
+    }
 
     const connected = getAuthorizedVideoProvider(detection.platform.id);
     if (!connected) {

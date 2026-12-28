@@ -784,7 +784,8 @@
 .rf-platform-status { justify-self: start; display: inline-flex; align-items: center; min-height: 22px; border-radius: 999px; padding: 3px 8px; font-size: 10px; font-weight: 700; line-height: 1.25; white-space: nowrap; }
 .rf-status-available { background: hsl(154 44% 92%); color: hsl(152 55% 27%); }
 .rf-status-coming-soon { background: hsl(213 45% 94%); color: hsl(213 58% 34%); }
-.rf-status-unavailable { background: hsl(39 78% 93%); color: hsl(30 65% 32%); }
+.rf-status-unavailable,
+.rf-status-temporarily-unavailable { background: hsl(39 78% 93%); color: hsl(30 65% 32%); }
 .rf-platform-card-note { grid-column: 1 / -1; align-self: end; color: hsl(216 13% 49%); font-size: 10px; line-height: 1.45; }
 .rf-detected-platform { display: flex; align-items: center; gap: 10px; margin: 13px 2px 0; padding: 10px; border: 1px solid hsl(216 24% 89%); background: hsl(213 38% 98%); border-radius: 10px; text-align: left; }
 .rf-detected-platform > span:nth-child(2) { display: grid; gap: 3px; flex: 1; min-width: 0; }

@@ -139,10 +139,9 @@ export function homeGraph() {
         applicationCategory: 'MultimediaApplication',
         operatingSystem: 'Any (web browser)',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        description: 'Free online video downloader for public Facebook, YouTube, TikTok, Instagram, X (Twitter), and Pinterest videos, Reels, and Shorts. No account required.',
+        description: 'Free online video downloader for public Facebook, TikTok, Instagram, X (Twitter), and Pinterest videos and Reels. No account required.',
         featureList: [
           'Facebook video and Reel downloads',
-          'YouTube video and Shorts downloads',
           'TikTok video downloads',
           'Instagram Reel and public video post downloads',
           'X (Twitter) public video post downloads',

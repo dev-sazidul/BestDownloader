@@ -25,7 +25,6 @@ const footerGroups: { heading: string; links: { href: string; label: string; ext
     links: [
       { href: '/', label: 'Homepage' },
       { href: '/platform/facebook', label: 'Facebook Downloader' },
-      { href: '/platform/youtube', label: 'YouTube Downloader' },
       { href: '/platform/tiktok', label: 'TikTok Downloader' },
       { href: '/platform/instagram', label: 'Instagram Downloader' },
       { href: '/platform/x', label: 'X (Twitter) Downloader' },

@@ -111,104 +111,30 @@
       "name": "YouTube",
       "icon": "youtube",
       "domains": ["youtube.com", "youtu.be", "youtube-nocookie.com"],
-      "status": "Available",
-      "seoTitle": "YouTube Video Downloader | ReelFetch",
-      "seoDescription": "Check a public YouTube video or Shorts link and save a quality YouTube provides. Private, deleted, and blocked videos are not downloaded.",
-      "headline": "Download public YouTube videos and Shorts",
-      "intro": "Paste a public youtube.com/watch, youtube.com/shorts, or youtu.be link to inspect the real video tiers YouTube returns. For 1080p and higher adaptive streams, ReelFetch automatically merges separate video and audio into a single MP4 with FFmpeg.",
-      "directAnswer": "ReelFetch saves public YouTube videos and Shorts in your browser with selectable resolutions up to 2160p when YouTube provides them. Separate DASH video and audio tracks are merged into MP4 via FFmpeg automatically; private, age-gated, and members-only videos are not supported.",
-      "lastTested": "December 27, 2026 — Verified locally against public YouTube watch videos and Shorts without login (multi-client fallback and lookup cache enabled).",
-      "supportedFormats": [
-        {
-          "label": "Standard Watch URL",
-          "example": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
-          "notes": "Public standard YouTube videos (playlists ignore list parameters and fetch only the single video)."
-        },
-        {
-          "label": "YouTube Shorts",
-          "example": "https://www.youtube.com/shorts/jNQXAC9IVRw",
-          "notes": "Public vertical Shorts links, returning the exact resolutions YouTube exposes."
-        },
-        {
-          "label": "Short youtu.be Share Links",
-          "example": "https://youtu.be/jNQXAC9IVRw",
-          "notes": "Mobile share URLs copied from the YouTube app."
-        },
-        {
-          "label": "Privacy-Enhanced Embed URL",
-          "example": "https://www.youtube-nocookie.com/embed/jNQXAC9IVRw",
-          "notes": "Public embed URLs pointing to an unrestricted YouTube video."
-        }
-      ],
-      "qualityBehavior": "YouTube stores low resolutions (such as 360p) as combined video+audio files, while 720p, 1080p, 1440p, and 2160p (4K) are usually delivered as separate DASH video and M4A/Opus audio streams. ReelFetch inspects all video formats YouTube returns, groups them into real resolution tiers (up to 2160p when available), and merges your selected video tier with matching audio into a standard MP4 container using FFmpeg on the server before streaming to your browser.",
-      "commonErrors": [
-        {
-          "error": "YouTube is temporarily blocking this request",
-          "fix": "YouTube occasionally triggers temporary bot checks or rate limits against server IPs. Wait 30–60 seconds and try Find Video again without refreshing rapidly."
-        },
-        {
-          "error": "This video requires login or is private/restricted",
-          "fix": "Confirm the video is set to Public (not Private, Members-only, or Age-restricted 18+). Open it in a logged-out incognito tab to verify public playback."
-        },
-        {
-          "error": "File exceeds 512 MB limit",
-          "fix": "Long 1080p or 4K videos frequently exceed 512 MB. Pick a smaller resolution tier (such as 720p or 480p) listed on the result card."
-        }
-      ],
-      "deviceNotes": [
-        {
-          "device": "Android",
-          "guidance": "In the YouTube app, tap Share -> Copy link on any public video or Short. Paste into ReelFetch in Chrome; the merged MP4 saves straight to your Downloads folder."
-        },
-        {
-          "device": "iPhone (Safari)",
-          "guidance": "Copy the youtu.be or Shorts link from the YouTube app Share menu and open ReelFetch in Safari. After FFmpeg finishes merging, Safari saves the MP4 into the Files app (Downloads)."
-        },
-        {
-          "device": "Desktop",
-          "guidance": "Copy the full youtube.com/watch?v=... or youtube.com/shorts/... URL from the browser address bar. Timestamp (?t=) or playlist (&list=) parameters are handled safely—only the single video is fetched."
-        }
-      ],
-      "limitations": [
-        "Private videos, channel Members-only uploads, rented/purchased movies (DRM), and age-gated 18+ videos cannot be downloaded.",
-        "Live broadcasts currently streaming cannot be saved until the stream ends and YouTube archives the replay.",
-        "Single downloads are capped at 512 MB; playlist URLs process only the single video ID rather than batch-downloading an entire playlist."
-      ],
+      "status": "Temporarily unavailable",
+      "seoTitle": "YouTube Video Downloader (Temporarily Unavailable) | ReelFetch",
+      "seoDescription": "YouTube downloads are temporarily unavailable on ReelFetch while YouTube blocks server requests. Public Facebook, TikTok, Instagram, X (Twitter), and Pinterest downloads remain available.",
+      "headline": "YouTube downloads are temporarily unavailable",
+      "intro": "YouTube is currently blocking automated requests from our server network. We have temporarily paused YouTube downloads here rather than showing a broken tool, while Facebook, TikTok, Instagram, X (Twitter), and Pinterest remain available.",
+      "lastTested": "December 28, 2026 — YouTube blocked server requests from our host network; temporarily paused.",
       "steps": [
-        "Copy the public YouTube video or Shorts URL.",
-        "Paste it into the downloader above and choose Find Video.",
-        "Download one of the available qualities shown for that video."
+        "YouTube currently blocks unauthenticated server-side lookups from our hosting IP range.",
+        "ReelFetch does not use personal account cookies or paid workarounds to bypass platform blocks.",
+        "You can continue using ReelFetch for public Facebook, TikTok, Instagram, X (Twitter), and Pinterest videos."
       ],
-      "note": "YouTube may change which formats a video offers. If a quality is missing from the list, ReelFetch cannot invent it.",
+      "note": "We will re-enable YouTube only if reliable unauthenticated public access returns without login cookies.",
       "troubleshooting": [
-        "Confirm the video is Public (not Private, Members-only, or Age-restricted) and playable without signing in.",
-        "Live streams currently in progress cannot be downloaded until the broadcast finishes and is archived.",
-        "If a 1080p or higher stream is selected, the server merges video and audio into MP4 using FFmpeg before streaming."
+        "YouTube is currently returning bot-check blocks to our server IP even for public watch and Shorts URLs.",
+        "Public videos on Facebook, TikTok, Instagram, X (Twitter), and Pinterest continue to work normally."
       ],
       "faqs": [
         {
-          "question": "Does ReelFetch merge audio automatically on 1080p and 4K YouTube videos?",
-          "answer": "Yes. YouTube serves 1080p, 1440p, and 2160p video separately from audio, so ReelFetch uses FFmpeg on the server to mux your chosen video track with audio into a single playable MP4 before streaming it to your browser."
+          "question": "Why are YouTube downloads temporarily unavailable on ReelFetch?",
+          "answer": "YouTube is currently blocking automated lookup requests from our hosting server IP with bot-check challenges. Rather than showing a failing form, we paused YouTube downloads until reliable unauthenticated access is restored."
         },
         {
-          "question": "Do YouTube Shorts links work the same as regular watch links?",
-          "answer": "Yes. Both youtube.com/shorts/... and youtu.be/... share links are recognized and list every real resolution YouTube exposes for that vertical Short."
-        },
-        {
-          "question": "Why can’t ReelFetch download age-restricted or members-only YouTube videos?",
-          "answer": "Age-gated, private, rented/DRM, and channel members-only videos require an authenticated YouTube account. ReelFetch operates strictly on unauthenticated public links."
-        },
-        {
-          "question": "What happens if I paste a YouTube playlist URL?",
-          "answer": "ReelFetch uses single-video lookup mode (--no-playlist), so it checks only the specific video referenced in the URL rather than attempting to download the entire playlist."
-        },
-        {
-          "question": "Why does YouTube sometimes return a temporary blocking message?",
-          "answer": "YouTube periodically applies temporary bot-check or rate-limit challenges to server requests. Waiting briefly and retrying usually resolves transient blocks on public videos."
-        },
-        {
-          "question": "Why isn’t 1080p or 2160p listed on an older YouTube video?",
-          "answer": "ReelFetch only displays resolutions YouTube actually stores for that upload. Older clips uploaded at 240p, 360p, or 480p will only show those genuine tiers."
+          "question": "Which platforms still work on ReelFetch right now?",
+          "answer": "Public video downloads on Facebook, TikTok, Instagram (Reels and video posts), X (Twitter), and Pinterest (video pins) remain active and free to use without an account."
         }
       ]
     },
@@ -514,8 +440,8 @@
           "answer": "No. Protected accounts and login-gated NSFW posts require signing into X, and ReelFetch does not use login cookies or bypass account privacy."
         },
         {
-          "question": "Why did a tweet with a YouTube link say no video was found?",
-          "answer": "If a post only links to an external YouTube or news site instead of hosting native video on X, copy the original video URL from that host and paste it into ReelFetch directly."
+          "question": "Why did a tweet with an external video link say no video was found?",
+          "answer": "If a post only links to an external website instead of hosting native video on X, ReelFetch cannot extract a stream from the tweet itself. Copy the direct public video URL from a supported host when available."
         },
         {
           "question": "What happens if an X video has multiple clips or a long 4K replay?",
@@ -637,12 +563,12 @@
       "steps": [
         "Reddit blocks unauthenticated server requests with an account authentication requirement.",
         "ReelFetch does not use login cookies, fake accounts, or session workarounds.",
-        "Use our supported platforms (Facebook, YouTube, TikTok, Instagram, X, and Pinterest) for public video downloads."
+        "Use our supported platforms (Facebook, TikTok, Instagram, X, and Pinterest) for public video downloads."
       ],
-      "note": "External video embeds shared on Reddit (such as YouTube links) can be copied directly from the original video host.",
+      "note": "External video embeds shared on Reddit can be copied directly from a supported video host.",
       "troubleshooting": [
         "Unauthenticated Reddit API lookups return an account-authentication-required error.",
-        "If a Reddit post links to a public YouTube, TikTok, Facebook, Instagram, X, or Pinterest video, paste the original platform URL instead."
+        "If a Reddit post links to a public TikTok, Facebook, Instagram, X, or Pinterest video, paste the original platform URL instead."
       ],
       "faqs": [
         {
@@ -651,7 +577,7 @@
         },
         {
           "question": "Can I download an external video shared on Reddit?",
-          "answer": "If a Reddit post embeds a public video from YouTube, Facebook, TikTok, Instagram, X, or Pinterest, open the original source link and paste that URL into ReelFetch."
+          "answer": "If a Reddit post embeds a public video from Facebook, TikTok, Instagram, X, or Pinterest, open the original source link and paste that URL into ReelFetch."
         }
       ]
     }

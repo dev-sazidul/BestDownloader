@@ -7,9 +7,9 @@ import { faqGraph } from '@/lib/structured-data';
 export const generateMetadata = () => buildMetadata('/reelfetch-vs-ssstik');
 
 const reelfetchFacts = [
-  { label: 'Last verified', value: 'December 20, 2026' },
+  { label: 'Last verified', value: 'December 28, 2026' },
   { label: 'Price & account', value: 'Free, no account or sign-up required' },
-  { label: 'Verified public platforms', value: 'TikTok, Facebook, YouTube (incl. Shorts), Instagram (public Reels & video posts), X (Twitter), Pinterest (public video pins)' },
+  { label: 'Verified public platforms', value: 'TikTok, Facebook, Instagram (public Reels & video posts), X (Twitter), Pinterest (public video pins)' },
   { label: 'Watermark policy', value: 'ReelFetch adds no watermark and streams the format returned by TikTok as provided' },
   { label: 'Quality policy', value: 'Only real qualities returned by the source platform (up to 512 MB per file)' },
   { label: 'Private / photo slideshows', value: 'Not supported (public video links only)' },
@@ -18,7 +18,7 @@ const reelfetchFacts = [
 const comparisonFaq = [
   {
     question: 'How does ReelFetch differ from SSSTik?',
-    answer: 'SSSTik is an independent third-party site focused on TikTok downloads, whereas ReelFetch is a multi-platform browser tool supporting public TikTok, Facebook, YouTube, Instagram, X (Twitter), and Pinterest video links in one place.',
+    answer: 'SSSTik is an independent third-party site focused on TikTok downloads, whereas ReelFetch is a multi-platform browser tool supporting public TikTok, Facebook, Instagram, X (Twitter), and Pinterest video links in one place.',
   },
   {
     question: 'Does ReelFetch add a watermark to TikTok videos?',
@@ -82,7 +82,7 @@ export default function ReelFetchVsSssTikPage() {
 
         <h2>Choosing Between Tools</h2>
         <p>
-          Choose <strong>ReelFetch</strong> if you want one free, no-account browser downloader covering <Link href="/platform/tiktok">TikTok</Link> alongside <Link href="/platform/facebook">Facebook</Link>, <Link href="/platform/youtube">YouTube</Link>, <Link href="/platform/instagram">Instagram</Link>, <Link href="/platform/x">X</Link>, and <Link href="/platform/pinterest">Pinterest</Link> with honest quality options. For third-party tools such as SSSTik, review their current terms and privacy disclosures directly.
+          Choose <strong>ReelFetch</strong> if you want one free, no-account browser downloader covering <Link href="/platform/tiktok">TikTok</Link> alongside <Link href="/platform/facebook">Facebook</Link>, <Link href="/platform/instagram">Instagram</Link>, <Link href="/platform/x">X</Link>, and <Link href="/platform/pinterest">Pinterest</Link> with honest quality options. For third-party tools such as SSSTik, review their current terms and privacy disclosures directly.
         </p>
 
         <div className="rf-form-actions" style={{ marginTop: 18 }}>
@@ -115,7 +115,6 @@ export default function ReelFetchVsSssTikPage() {
             <Link href="/">Homepage</Link>
             <Link href="/platform/tiktok">TikTok Video Downloader</Link>
             <Link href="/platform/facebook">Facebook Video Downloader</Link>
-            <Link href="/platform/youtube">YouTube Video Downloader</Link>
             <Link href="/platform/instagram">Instagram Video Downloader</Link>
             <Link href="/platform/x">X (Twitter) Video Downloader</Link>
             <Link href="/platform/pinterest">Pinterest Video Downloader</Link>

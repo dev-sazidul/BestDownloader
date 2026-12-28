@@ -10,7 +10,7 @@ const evaluationRows = [
   {
     approach: 'ReelFetch (multi-platform web tool)',
     howItWorks: 'Runs in any mobile or desktop browser with no account or extension; streams MP4 directly and deletes temporary files after transfer.',
-    verifiedScope: 'Public videos from 6 platforms (Facebook, YouTube, TikTok, Instagram Reels/video posts, X, Pinterest video pins), up to 512 MB per file.',
+    verifiedScope: 'Public videos from 5 platforms (Facebook, TikTok, Instagram Reels/video posts, X, Pinterest video pins), up to 512 MB per file.',
     tradeOffs: 'Public links only; does not download private posts, Stories, photo-only posts, or login-walled sites.',
   },
   {
@@ -34,11 +34,11 @@ const guideFaq = [
   },
   {
     question: 'Which platforms does ReelFetch currently support without an account?',
-    answer: 'As of December 20, 2026, ReelFetch supports public videos from Facebook, YouTube (including Shorts), TikTok, Instagram (public Reels and video posts), X (Twitter), and Pinterest (public video pins) directly in your browser.',
+    answer: 'As of December 28, 2026, ReelFetch supports public videos from Facebook, TikTok, Instagram (public Reels and video posts), X (Twitter), and Pinterest (public video pins) directly in your browser.',
   },
   {
     question: 'Why do real downloaders not promise 4K or HD on every video?',
-    answer: 'A downloader can only return resolutions that the source platform actually encodes and serves for that link. ReelFetch lists only genuine available streams—up to 2160p on YouTube when provided—and merges video and audio into MP4 with FFmpeg when needed.',
+    answer: 'A downloader can only return resolutions that the source platform actually encodes and serves for that link. ReelFetch lists only genuine available streams and merges separate video and audio into MP4 with FFmpeg when needed.',
   },
   {
     question: 'When is a desktop application better than a browser downloader?',
@@ -67,7 +67,7 @@ export default function BestFreeVideoDownloaderOnlinePage() {
             <span aria-hidden="true">/</span>
             <span aria-current="page">Best Free Video Downloader Online</span>
           </nav>
-          <span className="rf-eyebrow">Buying &amp; Safety Guide · Updated December 20, 2026</span>
+          <span className="rf-eyebrow">Buying &amp; Safety Guide · Updated December 28, 2026</span>
           <h1>How to Choose a Free Online Video Downloader (No Account)</h1>
           <p>
             A reliable free online video downloader should work over HTTPS in your browser without asking for social media logins, display only real qualities returned by the source, and state clear privacy and copyright boundaries. Below is a practical guide comparing tool categories alongside ReelFetch’s verified capabilities.
@@ -119,10 +119,10 @@ export default function BestFreeVideoDownloaderOnlinePage() {
           </li>
         </ol>
 
-        <h2>What ReelFetch Supports Today (Verified December 20, 2026)</h2>
+        <h2>What ReelFetch Supports Today (Verified December 28, 2026)</h2>
         <p>
-          ReelFetch operates at <strong>bestdownloader.site</strong> with zero account registration and no added watermark across six verified public platforms:{' '}
-          <Link href="/platform/facebook">Facebook</Link>, <Link href="/platform/youtube">YouTube</Link> (including Shorts),{' '}
+          ReelFetch operates at <strong>bestdownloader.site</strong> with zero account registration and no added watermark across five verified public platforms:{' '}
+          <Link href="/platform/facebook">Facebook</Link>,{' '}
           <Link href="/platform/tiktok">TikTok</Link>, <Link href="/platform/instagram">Instagram</Link> (public Reels and video posts),{' '}
           <Link href="/platform/x">X (Twitter)</Link>, and <Link href="/platform/pinterest">Pinterest</Link> (public video pins). See exact technical limits on{' '}
           <Link href="/reelfetch-in-numbers">ReelFetch in Numbers</Link>.
@@ -154,7 +154,6 @@ export default function BestFreeVideoDownloaderOnlinePage() {
           <nav className="rf-related" aria-label="Related ReelFetch tools and policies">
             <Link href="/">Homepage</Link>
             <Link href="/platform/facebook">Facebook Video Downloader</Link>
-            <Link href="/platform/youtube">YouTube Video Downloader</Link>
             <Link href="/platform/tiktok">TikTok Video Downloader</Link>
             <Link href="/platform/instagram">Instagram Video Downloader</Link>
             <Link href="/platform/x">X (Twitter) Video Downloader</Link>

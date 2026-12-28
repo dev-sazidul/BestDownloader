@@ -10,7 +10,7 @@ test('platforms.json has honest availability statuses and troubleshooting', () =
   const data = JSON.parse(fs.readFileSync(path.join(root, 'src/data/platforms.json'), 'utf8'));
   const byId = Object.fromEntries(data.platforms.map((p) => [p.id, p]));
   assert.equal(byId.facebook.status, 'Available');
-  assert.equal(byId.youtube.status, 'Available');
+  assert.equal(byId.youtube.status, 'Temporarily unavailable');
   assert.equal(byId.tiktok.status, 'Available');
   assert.equal(byId.instagram.status, 'Available');
   assert.equal(byId.x.status, 'Available');
@@ -25,7 +25,7 @@ test('sitemap.xml includes lastmod and excludes Coming Soon platforms', () => {
   const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
   assert.match(sitemap, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
   assert.match(sitemap, /\/platform\/facebook/);
-  assert.match(sitemap, /\/platform\/youtube/);
+  assert.doesNotMatch(sitemap, /\/platform\/youtube/);
   assert.match(sitemap, /\/platform\/tiktok/);
   assert.match(sitemap, /\/platform\/instagram/);
   assert.match(sitemap, /\/platform\/x</);
@@ -67,7 +67,8 @@ test('next.config.ts configures required security headers', () => {
 test('llms.txt and robots.txt include AEO/GEO foundation rules', () => {
   const llms = fs.readFileSync(path.join(root, 'public/llms.txt'), 'utf8');
   assert.match(llms, /^# ReelFetch/m);
-  assert.match(llms, /Available platforms: Facebook, YouTube, TikTok, Instagram, X \(Twitter\), Pinterest/);
+  assert.match(llms, /Available platforms: Facebook, TikTok, Instagram, X \(Twitter\), Pinterest/);
+  assert.doesNotMatch(llms, /\/platform\/youtube/);
   assert.doesNotMatch(llms, /Reddit/i);
   assert.doesNotMatch(llms, /Coming soon/i);
   assert.match(llms, /https:\/\/bestdownloader\.site\/platform\/instagram/);
@@ -110,8 +111,8 @@ test('built homepage HTML contains single valid FAQPage JSON-LD matching all 5 v
   }
 });
 
-test('built platform pages for facebook, youtube, tiktok, instagram, x, and pinterest each contain single valid 6-question FAQPage JSON-LD', () => {
-  for (const slug of ['facebook', 'youtube', 'tiktok', 'instagram', 'x', 'pinterest']) {
+test('built platform pages for facebook, tiktok, instagram, x, and pinterest each contain single valid 6-question FAQPage JSON-LD', () => {
+  for (const slug of ['facebook', 'tiktok', 'instagram', 'x', 'pinterest']) {
     const htmlPath = path.join(root, `.next/server/app/platform/${slug}.html`);
     assert.ok(fs.existsSync(htmlPath), `Missing built HTML for /platform/${slug}`);
     const html = fs.readFileSync(htmlPath, 'utf8');
@@ -230,7 +231,7 @@ test('tiktok direct-answer blog post is built, in sitemap & blog index, with Blo
   for (const href of [
     'href="/platform/tiktok"',
     'href="/platform/facebook"',
-    'href="/platform/youtube"',
+    'href="/platform/instagram"',
     'href="/best-free-video-downloader-online"',
     'href="/blog/how-to-download-facebook-reels-video-free"',
   ]) {
@@ -265,8 +266,8 @@ test('HowTo, BreadcrumbList, FAQ direct answer, and no duplicate schema types ac
     return nodes;
   };
 
-  // 1. Check /platform/{facebook,youtube,tiktok,instagram,x,pinterest} have exactly 1 HowTo matching visible steps + 1 BreadcrumbList + 1 FAQPage
-  for (const slug of ['facebook', 'youtube', 'tiktok', 'instagram', 'x', 'pinterest']) {
+  // 1. Check /platform/{facebook,tiktok,instagram,x,pinterest} have exactly 1 HowTo matching visible steps + 1 BreadcrumbList + 1 FAQPage
+  for (const slug of ['facebook', 'tiktok', 'instagram', 'x', 'pinterest']) {
     const html = fs.readFileSync(path.join(root, `.next/server/app/platform/${slug}.html`), 'utf8');
     const decoded = html.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"');
     const nodes = extractNodes(html);
@@ -285,7 +286,7 @@ test('HowTo, BreadcrumbList, FAQ direct answer, and no duplicate schema types ac
 
   // 2. Check /faq has direct-answer paragraph and no duplicate schema types
   const faqHtml = fs.readFileSync(path.join(root, '.next/server/app/faq.html'), 'utf8');
-  assert.ok(faqHtml.includes('ReelFetch is a free online video downloader for public Facebook, YouTube, TikTok, Instagram, X (Twitter), and Pinterest videos.'));
+  assert.ok(faqHtml.includes('ReelFetch is a free online video downloader for public Facebook, TikTok, Instagram, X (Twitter), and Pinterest videos.'));
   const faqTypes = extractNodes(faqHtml).map((n) => n['@type']);
   assert.equal(faqTypes.length, new Set(faqTypes).size, `Duplicate JSON-LD @type on /faq: ${faqTypes.join(', ')}`);
 
@@ -332,7 +333,6 @@ test('reelfetch-in-numbers facts page is built, in sitemap, has directory links 
     'https://peerlist.io/futuregenai0/project/reelfetch',
     'href="/"',
     'href="/platform/facebook"',
-    'href="/platform/youtube"',
     'href="/platform/tiktok"',
     'href="/platform/instagram"',
     'href="/platform/x"',
@@ -373,7 +373,7 @@ test('best-free-video-downloader-online guide is built, in sitemap, placeholder-
   assert.ok(html.includes('https://bestdownloader.site/best-free-video-downloader-online'));
   assert.match(html, /<table class="rf-compare-table">/);
   assert.ok(!/Check site|Check SnapSave|Check SSSTik|Check SaveFrom/i.test(html), 'Found placeholder text in /best-free-video-downloader-online');
-  for (const href of ['href="/"', 'href="/platform/facebook"', 'href="/platform/youtube"', 'href="/platform/tiktok"', 'href="/platform/instagram"', 'href="/platform/x"', 'href="/platform/pinterest"', 'href="/reelfetch-in-numbers"', 'href="/copyright"']) {
+  for (const href of ['href="/"', 'href="/platform/facebook"', 'href="/platform/tiktok"', 'href="/platform/instagram"', 'href="/platform/x"', 'href="/platform/pinterest"', 'href="/reelfetch-in-numbers"', 'href="/copyright"']) {
     assert.ok(html.includes(href), `Missing internal link ${href} on /best-free-video-downloader-online`);
   }
 
@@ -412,7 +412,6 @@ test('facebook reels direct-answer blog post is built, in sitemap & blog index, 
   assert.ok(html.includes(`https://bestdownloader.site/blog/${slug}`));
   for (const href of [
     'href="/platform/facebook"',
-    'href="/platform/youtube"',
     'href="/platform/tiktok"',
     'href="/reelfetch-in-numbers"',
     'href="/best-free-video-downloader-online"',
@@ -495,8 +494,6 @@ test('all internal links across every built HTML page resolve with zero 404s and
 
   const fbHtml = fs.readFileSync(path.join(appDir, 'platform/facebook.html'), 'utf8');
   assert.ok(fbHtml.includes('/blog/how-to-download-facebook-reels-video-free') && fbHtml.includes('/reelfetch-in-numbers'));
-  const ytHtml = fs.readFileSync(path.join(appDir, 'platform/youtube.html'), 'utf8');
-  assert.ok(ytHtml.includes('/blog/how-to-download-youtube-shorts-video-free') && ytHtml.includes('/best-free-video-downloader-online'));
   const ttHtml = fs.readFileSync(path.join(appDir, 'platform/tiktok.html'), 'utf8');
   assert.ok(ttHtml.includes('/blog/how-to-download-tiktok-video-without-watermark-free') && ttHtml.includes('/reelfetch-in-numbers'));
 });
@@ -512,7 +509,7 @@ test('4 new direct-answer blog posts are built, in sitemap & blog index uniquely
     {
       slug: 'how-to-download-youtube-shorts-video-free',
       title: 'How to Download YouTube Shorts Video Free (No Account) | ReelFetch',
-      links: ['href="/platform/youtube"'],
+      links: ['href="/platform/facebook"', 'href="/#tool"'],
     },
     {
       slug: 'facebook-video-downloader-hd-quality-guide',
@@ -522,7 +519,7 @@ test('4 new direct-answer blog posts are built, in sitemap & blog index uniquely
     {
       slug: 'download-reels-shorts-tiktok-one-tool',
       title: 'Download Reels, Shorts and TikTok Videos With One Free Tool | ReelFetch',
-      links: ['href="/platform/facebook"', 'href="/platform/youtube"', 'href="/platform/tiktok"'],
+      links: ['href="/platform/facebook"', 'href="/platform/tiktok"', 'href="/platform/instagram"'],
     },
     {
       slug: 'is-it-legal-to-download-facebook-videos',
@@ -924,7 +921,7 @@ test('AdSense trust signals: /dmca 301, expanded /copyright & /terms, permission
   const installBtnSrc = fs.readFileSync(path.join(root, 'src/components/pwa/install-app-button.tsx'), 'utf8');
   assert.ok(!installBtnSrc.includes('>Installed<'), 'Confusing Installed label must be removed');
 
-  for (const slug of ['facebook', 'youtube', 'tiktok', 'instagram', 'x', 'pinterest']) {
+  for (const slug of ['facebook', 'tiktok', 'instagram', 'x', 'pinterest']) {
     const html = fs.readFileSync(path.join(root, `.next/server/app/platform/${slug}.html`), 'utf8');
     assert.ok(html.includes('Permission reminder:'), `Missing permission note on /platform/${slug}`);
   }
@@ -950,7 +947,7 @@ test('AdSense trust signals: /dmca 301, expanded /copyright & /terms, permission
 test('deepened content: distinct platform sections, deduplicated FAQs, blog images/bylines/author bio, and selective sitemap lastmod', () => {
   const platforms = JSON.parse(fs.readFileSync(path.join(root, 'src/data/platforms.json'), 'utf8')).platforms;
   const activePlatforms = platforms.filter((p) => p.status === 'Available');
-  assert.equal(activePlatforms.length, 6);
+  assert.equal(activePlatforms.length, 5);
 
   // 1. Platform pages have unique deep sections + Last tested note
   const seenQuality = new Set();
@@ -1034,17 +1031,17 @@ test('deepened content: distinct platform sections, deduplicated FAQs, blog imag
     [...sitemap.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1], m[2]]),
   );
   assert.equal(lastmodByUrl['https://bestdownloader.site/contact'], '2026-11-23', '/contact should remain at 2026-11-23');
-  assert.equal(lastmodByUrl['https://bestdownloader.site/privacy'], '2026-12-20', 'Updated /privacy should have 2026-12-20');
+  assert.equal(lastmodByUrl['https://bestdownloader.site/privacy'], '2026-12-20', 'Privacy should keep 2026-12-20');
   assert.equal(lastmodByUrl['https://bestdownloader.site/blog/guide-to-cross-platform-video-archiving'], '2026-11-01', 'Unchanged older blog post should keep 2026-11-01');
-  assert.equal(lastmodByUrl['https://bestdownloader.site/faq'], '2026-12-20', 'Updated /faq should have 2026-12-20');
-  assert.equal(lastmodByUrl['https://bestdownloader.site/platform/facebook'], '2026-12-20', 'Updated /platform/facebook should have 2026-12-20');
-  assert.equal(lastmodByUrl['https://bestdownloader.site/blog/how-to-download-facebook-reels-video-free'], '2026-12-20', 'Rewritten FB Reels guide should have 2026-12-20');
+  assert.equal(lastmodByUrl['https://bestdownloader.site/faq'], '2026-12-28', 'Updated /faq should have 2026-12-28');
+  assert.equal(lastmodByUrl['https://bestdownloader.site/platform/facebook'], '2026-12-20', 'Facebook platform page should keep 2026-12-20');
+  assert.equal(lastmodByUrl['https://bestdownloader.site/blog/how-to-download-facebook-reels-video-free'], '2026-12-20', 'FB Reels guide should keep 2026-12-20');
 });
 
 
 test('on-page SEO update: homepage title/OG/Twitter/H1/featureList, /blog title/meta/H1, /about meta, and zero Coming Soon/Reddit leaks', () => {
   const homeHtml = fs.readFileSync(path.join(root, '.next/server/app/index.html'), 'utf8');
-  const expectedHomeTitle = 'Video Downloader for Facebook, YouTube, TikTok, Instagram, X &amp; Pinterest | ReelFetch';
+  const expectedHomeTitle = 'Video Downloader for Facebook, TikTok, Instagram, X &amp; Pinterest | ReelFetch';
   assert.ok(homeHtml.includes(`<title>${expectedHomeTitle}</title>`), 'Homepage <title> mismatch');
   assert.ok(homeHtml.includes(`<meta property="og:title" content="${expectedHomeTitle}"/>`), 'Homepage og:title mismatch');
   assert.ok(homeHtml.includes(`<meta name="twitter:title" content="${expectedHomeTitle}"/>`), 'Homepage twitter:title mismatch');
@@ -1056,22 +1053,30 @@ test('on-page SEO update: homepage title/OG/Twitter/H1/featureList, /blog title/
       return Array.isArray(p['@graph']) ? p['@graph'] : [p];
     })
     .find((n) => n['@type'] === 'WebApplication');
-  assert.ok(webAppNode && Array.isArray(webAppNode.featureList) && webAppNode.featureList.length === 6, 'WebApplication featureList must list all 6 platforms');
+  assert.ok(webAppNode && Array.isArray(webAppNode.featureList) && webAppNode.featureList.length === 5, 'WebApplication featureList must list all 5 active platforms');
   const flJoined = webAppNode.featureList.join(' ');
-  for (const name of ['Facebook', 'YouTube', 'TikTok', 'Instagram', 'X (Twitter)', 'Pinterest']) {
+  for (const name of ['Facebook', 'TikTok', 'Instagram', 'X (Twitter)', 'Pinterest']) {
     assert.ok(flJoined.includes(name), `WebApplication featureList missing ${name}`);
   }
+  assert.ok(!flJoined.includes('YouTube'), 'WebApplication featureList must not advertise YouTube while temporarily unavailable');
 
   const blogHtml = fs.readFileSync(path.join(root, '.next/server/app/blog.html'), 'utf8');
   assert.ok(blogHtml.includes('<title>Video Downloader Guides &amp; Creator Tips | ReelFetch</title>'), '/blog title mismatch');
   assert.ok(blogHtml.includes('<h1>Video Downloader Guides</h1>'), '/blog H1 mismatch');
-  assert.ok(blogHtml.includes('Free how-to guides for downloading public Facebook, YouTube, TikTok, Instagram, X (Twitter), and Pinterest videos'), '/blog meta mismatch');
+  assert.ok(blogHtml.includes('Free how-to guides for downloading public Facebook, TikTok, Instagram, X (Twitter), and Pinterest videos'), '/blog meta mismatch');
 
   const aboutHtml = fs.readFileSync(path.join(root, '.next/server/app/about.html'), 'utf8');
   assert.ok(aboutHtml.includes('<title>About ReelFetch | Online Video Downloader</title>'), '/about title must remain intact');
-  assert.ok(aboutHtml.includes('downloading public Facebook, YouTube, TikTok, Instagram, X (Twitter), and Pinterest videos'), '/about meta mismatch');
+  assert.ok(aboutHtml.includes('downloading public Facebook, TikTok, Instagram, X (Twitter), and Pinterest videos'), '/about meta mismatch');
 
-  // Verify zero Coming Soon / Reddit mentions across all indexable built pages
+  // Verify /platform/youtube is live (no 404), Temporarily unavailable, noindex, no active form, and zero internal links point to it
+  const ytHtml = fs.readFileSync(path.join(root, '.next/server/app/platform/youtube.html'), 'utf8');
+  assert.match(ytHtml, /<meta name="robots" content="noindex,\s*follow"/i, '/platform/youtube must be noindex,follow');
+  assert.ok(ytHtml.includes('Temporarily unavailable'), '/platform/youtube must show Temporarily unavailable status');
+  assert.ok(!ytHtml.includes('data-testid="input-video-url"'), '/platform/youtube must not render an active download form');
+  assert.ok(!homeHtml.includes('link-platform-youtube'), 'Homepage must not render a YouTube platform card');
+
+  // Verify zero Coming Soon / Reddit mentions and zero /platform/youtube internal links across all built pages
   const appDir = path.join(root, '.next/server/app');
   function walk(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -1079,8 +1084,9 @@ test('on-page SEO update: homepage title/OG/Twitter/H1/featureList, /blog title/
       if (entry.isDirectory()) walk(full);
       else if (entry.name.endsWith('.html')) {
         const rel = path.relative(appDir, full);
-        if (rel === 'platform/reddit.html') continue;
         const html = fs.readFileSync(full, 'utf8');
+        assert.ok(!html.includes('href="/platform/youtube"'), `Found internal link to temporarily unavailable /platform/youtube in ${rel}`);
+        if (rel === 'platform/reddit.html') continue;
         assert.ok(!/Coming Soon/i.test(html), `Found "Coming Soon" in ${rel}`);
         assert.ok(!/\breddit\b/i.test(html), `Found "Reddit" in ${rel}`);
       }

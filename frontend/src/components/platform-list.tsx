@@ -13,7 +13,7 @@ export function PlatformGrid() {
         <div className="rf-section-heading">
           <span className="rf-eyebrow">Supported Platforms</span>
           <h2 id="platforms-heading">Supported public video platforms.</h2>
-          <p>Facebook, YouTube, TikTok, Instagram, X, and Pinterest are available now for public video downloads.</p>
+          <p>Facebook, TikTok, Instagram, X, and Pinterest are available now for public video downloads.</p>
         </div>
         <div className="rf-platform-grid">
           {visiblePlatforms.map(({ id, name, Icon }) => {
