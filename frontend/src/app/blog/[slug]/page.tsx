@@ -138,7 +138,6 @@ export default async function BlogPostPage({ params }: Props) {
             </p>
             <nav className="rf-related" aria-label="Related tools and guides" style={{ marginTop: 12 }}>
               <Link href="/platform/facebook">Facebook</Link>
-              <Link href="/platform/youtube">YouTube</Link>
               <Link href="/platform/tiktok">TikTok</Link>
               <Link href="/platform/instagram">Instagram</Link>
               <Link href="/platform/x">X (Twitter)</Link>

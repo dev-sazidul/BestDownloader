@@ -61,7 +61,7 @@ export function AboutPage() {
 
         <h2>What ReelFetch Does</h2>
         <p>
-          ReelFetch is a free, no-account online video downloader for public <Link href="/platform/facebook">Facebook</Link>, <Link href="/platform/youtube">YouTube</Link>, <Link href="/platform/tiktok">TikTok</Link>, <Link href="/platform/instagram">Instagram</Link>, <Link href="/platform/x">X (Twitter)</Link>, and <Link href="/platform/pinterest">Pinterest</Link> videos. Paste a public link to view the actual qualities returned by that source and download directly through your browser.
+          ReelFetch is a free, no-account online video downloader for public <Link href="/platform/facebook">Facebook</Link>, <Link href="/platform/tiktok">TikTok</Link>, <Link href="/platform/instagram">Instagram</Link>, <Link href="/platform/x">X (Twitter)</Link>, and <Link href="/platform/pinterest">Pinterest</Link> videos. Paste a public link to view the actual qualities returned by that source and download directly through your browser.
         </p>
 
         <h2>Editorial Policy &amp; Testing Standards</h2>
@@ -278,7 +278,7 @@ export function FaqPage() {
       />
       <div className="rf-container" style={{ padding: '8px 0 80px' }}>
         <p style={{ margin: '0 0 24px', maxWidth: 760, fontSize: 15, lineHeight: 1.65, color: 'hsl(216 14% 34%)' }}>
-          ReelFetch is a free online video downloader for public Facebook, YouTube, TikTok, Instagram, X (Twitter), and Pinterest videos. No account is required, quality depends on what the source returns, and private or login-only videos cannot be downloaded.
+          ReelFetch is a free online video downloader for public Facebook, TikTok, Instagram, X (Twitter), and Pinterest videos. No account is required, quality depends on what the source returns, and private or login-only videos cannot be downloaded.
         </p>
         <FaqAccordion items={fullFaq} idPrefix="faq" />
         <p style={{ margin: '24px 0 0', fontSize: 13, color: 'hsl(216 14% 38%)' }}>
@@ -288,7 +288,6 @@ export function FaqPage() {
         </p>
         <nav className="rf-related" aria-label="Platform guides" style={{ marginTop: 28 }}>
           <Link href="/platform/facebook">Facebook</Link>
-          <Link href="/platform/youtube">YouTube</Link>
           <Link href="/platform/tiktok">TikTok</Link>
           <Link href="/platform/instagram">Instagram</Link>
           <Link href="/platform/x">X</Link>

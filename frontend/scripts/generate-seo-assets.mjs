@@ -58,7 +58,7 @@ function escapeXml(value) {
 }
 
 const CORE_LASTMOD = '2026-11-23';
-const CONTENT_UPDATE_DATE = '2026-12-20';
+const CONTENT_UPDATE_DATE = '2026-12-28';
 const origin = getSiteOrigin();
 const publicRoutes = [
   { path: '/', priority: '1.0', changefreq: 'weekly', lastmod: CONTENT_UPDATE_DATE },
@@ -66,9 +66,9 @@ const publicRoutes = [
   { path: '/about', priority: '0.6', changefreq: 'monthly', lastmod: CONTENT_UPDATE_DATE },
   { path: '/faq', priority: '0.8', changefreq: 'monthly', lastmod: CONTENT_UPDATE_DATE },
   { path: '/contact', priority: '0.4', changefreq: 'yearly', lastmod: CORE_LASTMOD },
-  { path: '/privacy', priority: '0.3', changefreq: 'yearly', lastmod: CONTENT_UPDATE_DATE },
-  { path: '/terms', priority: '0.3', changefreq: 'yearly', lastmod: CONTENT_UPDATE_DATE },
-  { path: '/copyright', priority: '0.3', changefreq: 'yearly', lastmod: CONTENT_UPDATE_DATE },
+  { path: '/privacy', priority: '0.3', changefreq: 'yearly', lastmod: '2026-12-20' },
+  { path: '/terms', priority: '0.3', changefreq: 'yearly', lastmod: '2026-12-20' },
+  { path: '/copyright', priority: '0.3', changefreq: 'yearly', lastmod: '2026-12-20' },
   { path: '/best-free-video-downloader-online', priority: '0.7', changefreq: 'monthly', lastmod: CONTENT_UPDATE_DATE },
   { path: '/reelfetch-in-numbers', priority: '0.7', changefreq: 'monthly', lastmod: CONTENT_UPDATE_DATE },
   ...blogEntries.map(({ slug, lastmod }) => ({ path: `/blog/${slug}`, priority: '0.7', changefreq: 'monthly', lastmod })),
@@ -78,7 +78,7 @@ const publicRoutes = [
       path: `/platform/${platform.id}`,
       priority: '0.7',
       changefreq: 'monthly',
-      lastmod: CONTENT_UPDATE_DATE,
+      lastmod: '2026-12-20',
     })),
 ];
 

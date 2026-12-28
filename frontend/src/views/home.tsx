@@ -19,7 +19,7 @@ export function HeroSection() {
       <div className="rf-container rf-hero-inner">
         <p className="rf-eyebrow">Online Video Downloader</p>
         <h1>Download Public Videos &amp; Reels</h1>
-        <p className="rf-lead">Paste a public link from Facebook, YouTube, TikTok, Instagram, X (Twitter), or Pinterest. ReelFetch lists the qualities that source returns.</p>
+        <p className="rf-lead">Paste a public link from Facebook, TikTok, Instagram, X (Twitter), or Pinterest. ReelFetch lists the qualities that source returns.</p>
         <VideoUrlForm
           url={lookup.url}
           notice={lookup.notice}
@@ -42,7 +42,7 @@ export default function HomePage() {
       <section aria-label="About ReelFetch" style={{ padding: '24px 0 0' }}>
         <div className="rf-container">
           <p style={{ margin: '0 auto', maxWidth: 740, textAlign: 'center', fontSize: 15, lineHeight: 1.65, color: 'hsl(216 14% 38%)' }}>
-            ReelFetch is a free online video downloader. Paste a public Facebook, YouTube, TikTok, Instagram, X (Twitter), or Pinterest link, choose a quality the source provides, and download — no account required.
+            ReelFetch is a free online video downloader. Paste a public Facebook, TikTok, Instagram, X (Twitter), or Pinterest link, choose a quality the source provides, and download — no account required.
           </p>
         </div>
       </section>

@@ -15,11 +15,6 @@ const platformGuidesBySlug: Record<string, { href: string; label: string }[]> = 
     { href: '/best-free-video-downloader-online', label: 'How to Choose a Video Downloader' },
     { href: '/reelfetch-in-numbers', label: 'ReelFetch in Numbers' },
   ],
-  youtube: [
-    { href: '/blog/how-to-download-youtube-shorts-video-free', label: 'YouTube Shorts Download Guide' },
-    { href: '/best-free-video-downloader-online', label: 'How to Choose a Video Downloader' },
-    { href: '/reelfetch-in-numbers', label: 'ReelFetch in Numbers' },
-  ],
   tiktok: [
     { href: '/blog/how-to-download-tiktok-video-without-watermark-free', label: 'TikTok Video Download Guide' },
     { href: '/best-free-video-downloader-online', label: 'How to Choose a Video Downloader' },
@@ -50,6 +45,7 @@ export default function PlatformPage({ slug }: { slug: string }) {
 
   const status = getPlatformStatus(platform.id);
   const isAvailable = status === 'Available';
+  const isTemporarilyUnavailable = status === 'Temporarily unavailable';
   const PlatformIcon = platform.Icon;
 
   return (
@@ -76,9 +72,11 @@ export default function PlatformPage({ slug }: { slug: string }) {
             <p>
               {isAvailable
                 ? `${platform.name} links can be checked below when the video is public. Only listed qualities can be saved.`
-                : `${platform.name} downloads are not supported because ${platform.name} requires account authentication for server requests.`}
+                : isTemporarilyUnavailable
+                  ? `${platform.name} downloads are temporarily unavailable while ${platform.name} blocks server requests from our host network. Facebook, TikTok, Instagram, X (Twitter), and Pinterest remain available.`
+                  : `${platform.name} downloads are not supported because ${platform.name} requires account authentication for server requests.`}
             </p>
-            {isAvailable && platform.lastTested && (
+            {platform.lastTested && (
               <p className="rf-result-note" style={{ marginTop: 6 }} data-testid="platform-last-tested">
                 <strong>Last tested:</strong> {platform.lastTested}
               </p>
@@ -111,11 +109,23 @@ export default function PlatformPage({ slug }: { slug: string }) {
           <div className="rf-status warning" role="note" style={{ marginBottom: 28 }}>
             <AlertCircle size={16} aria-hidden="true" />
             <span>
-              {platform.name} downloads are currently <strong>not supported</strong>. ReelFetch does not use login cookies or bypass platform authentication.{' '}
-              <Link href="/#platforms" style={{ textDecoration: 'underline', color: 'inherit', fontWeight: 600 }}>
-                View supported platforms
-              </Link>
-              .
+              {isTemporarilyUnavailable ? (
+                <>
+                  {platform.name} downloads are currently <strong>temporarily unavailable</strong> because {platform.name} is blocking requests from our server network. Facebook, TikTok, Instagram, X (Twitter), and Pinterest continue to work normally.{' '}
+                  <Link href="/#platforms" style={{ textDecoration: 'underline', color: 'inherit', fontWeight: 600 }}>
+                    View supported platforms
+                  </Link>
+                  .
+                </>
+              ) : (
+                <>
+                  {platform.name} downloads are currently <strong>not supported</strong>. ReelFetch does not use login cookies or bypass platform authentication.{' '}
+                  <Link href="/#platforms" style={{ textDecoration: 'underline', color: 'inherit', fontWeight: 600 }}>
+                    View supported platforms
+                  </Link>
+                  .
+                </>
+              )}
             </span>
           </div>
         )}

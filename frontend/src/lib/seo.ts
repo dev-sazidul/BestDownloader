@@ -12,18 +12,18 @@ export type PageMetadata = {
 
 const staticPageMetadata: Record<string, PageMetadata> = {
   '/': {
-    title: 'Video Downloader for Facebook, YouTube, TikTok, Instagram, X & Pinterest | ReelFetch',
-    description: 'Paste a public Facebook, YouTube, TikTok, Instagram, X (Twitter), or Pinterest link. ReelFetch lists the download qualities that source actually returns.',
+    title: 'Video Downloader for Facebook, TikTok, Instagram, X & Pinterest | ReelFetch',
+    description: 'Paste a public Facebook, TikTok, Instagram, X (Twitter), or Pinterest link. ReelFetch lists the download qualities that source actually returns.',
     robots: 'index,follow',
   },
   '/about': {
     title: 'About ReelFetch | Online Video Downloader',
-    description: 'ReelFetch is an independent web tool for downloading public Facebook, YouTube, TikTok, Instagram, X (Twitter), and Pinterest videos with no account required.',
+    description: 'ReelFetch is an independent web tool for downloading public Facebook, TikTok, Instagram, X (Twitter), and Pinterest videos with no account required.',
     robots: 'index,follow',
   },
   '/faq': {
     title: 'Video Downloader FAQ | ReelFetch',
-    description: 'Answers about public Facebook, YouTube, TikTok, Instagram, X (Twitter), and Pinterest links, saved file location, quality limits, copyright, and what ReelFetch does not download.',
+    description: 'Answers about public Facebook, TikTok, Instagram, X (Twitter), and Pinterest links, saved file location, quality limits, copyright, and what ReelFetch does not download.',
     robots: 'index,follow',
   },
   '/contact': {
@@ -48,7 +48,7 @@ const staticPageMetadata: Record<string, PageMetadata> = {
   },
   '/blog': {
     title: 'Video Downloader Guides & Creator Tips | ReelFetch',
-    description: 'Free how-to guides for downloading public Facebook, YouTube, TikTok, Instagram, X (Twitter), and Pinterest videos, plus quality, codec, and copyright tips.',
+    description: 'Free how-to guides for downloading public Facebook, TikTok, Instagram, X (Twitter), and Pinterest videos, plus quality, codec, and copyright tips.',
     robots: 'index,follow',
   },
   '/reelfetch-vs-snapsave': {
@@ -73,7 +73,7 @@ const staticPageMetadata: Record<string, PageMetadata> = {
   },
   '/reelfetch-in-numbers': {
     title: 'ReelFetch in Numbers: Verified Technical Facts | ReelFetch',
-    description: 'Checkable technical specifications for ReelFetch (bestdownloader.site): 6 verified public platforms, 512 MB file cap, 10-minute lookup TTL, and privacy boundaries.',
+    description: 'Checkable technical specifications for ReelFetch (bestdownloader.site): 5 verified public platforms, 512 MB file cap, 10-minute lookup TTL, and privacy boundaries.',
     robots: 'index,follow',
   },
 };

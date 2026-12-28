@@ -5,19 +5,19 @@ export type FaqItem = { question: string; answer: string };
 export const homeFaq: FaqItem[] = [
   {
     question: 'How do I download a public video with ReelFetch?',
-    answer: 'Paste a public link from Facebook, YouTube, TikTok, Instagram, X (Twitter), or Pinterest into the box at the top of this page and select Find Video. Choose one of the real qualities returned by that source and click Download to save the MP4 through your browser.',
+    answer: 'Paste a public link from Facebook, TikTok, Instagram, X (Twitter), or Pinterest into the box at the top of this page and select Find Video. Choose one of the real qualities returned by that source and click Download to save the MP4 through your browser.',
   },
   {
     question: 'Is ReelFetch free and do I need an account?',
     answer: 'Yes, ReelFetch is free to use in your browser with no account, subscription, or software install required. Optional Progressive Web App (PWA) installation is available from your browser menu if you want a home-screen shortcut.',
   },
   {
-    question: 'Which six platforms work on ReelFetch?',
-    answer: 'ReelFetch currently supports public videos from Facebook (Watch and Reels), YouTube (videos and Shorts), TikTok, Instagram (public Reels and video posts), X (Twitter), and Pinterest (public video pins).',
+    question: 'Which five platforms work on ReelFetch?',
+    answer: 'ReelFetch currently supports public videos from Facebook (Watch and Reels), TikTok, Instagram (public Reels and video posts), X (Twitter), and Pinterest (public video pins).',
   },
   {
     question: 'How does ReelFetch choose video quality?',
-    answer: 'ReelFetch only lists the genuine resolutions that the source platform returns—up to 2160p on YouTube when provided—and merges separate video and audio into MP4 with FFmpeg when required. Missing resolutions are never invented or upscaled.',
+    answer: 'ReelFetch only lists the genuine resolutions that the source platform returns—merging separate video and audio into MP4 with FFmpeg when required. Missing resolutions are never invented or upscaled.',
   },
   {
     question: 'Can I download private, login-only, or copyrighted videos without permission?',
@@ -32,11 +32,11 @@ export const fullFaq: FaqItem[] = [
   },
   {
     question: 'What is the maximum file size and download timeout?',
-    answer: 'Individual downloads are capped at 512 MB with a 120-second server preparation window so streaming stays fast and reliable for everyone. For very long 4K or 1080p videos that exceed 512 MB, pick a smaller listed resolution such as 720p or 480p.',
+    answer: 'Individual downloads are capped at 512 MB with a 120-second server preparation window so streaming stays fast and reliable for everyone. For very long HD videos that exceed 512 MB, pick a smaller listed resolution such as 720p or 480p.',
   },
   {
     question: 'Why do some downloads take a few extra seconds before my browser starts saving?',
-    answer: 'Platforms such as YouTube, Instagram, and Pinterest often store high-resolution video and audio as separate DASH or HLS streams. ReelFetch downloads both tracks and merges them into a single standard MP4 with FFmpeg on the server before streaming the file to your browser.',
+    answer: 'Platforms such as Facebook, Instagram, and Pinterest often store higher-resolution video and audio as separate DASH or HLS streams. ReelFetch downloads both tracks and merges them into a single standard MP4 with FFmpeg on the server before streaming the file to your browser.',
   },
   {
     question: 'Where do downloaded MP4 files go on Android, iPhone, and desktop browsers?',
@@ -60,7 +60,7 @@ export const fullFaq: FaqItem[] = [
   },
   {
     question: 'Why aren’t login-gated platforms or private Stories listed on ReelFetch?',
-    answer: 'Some services require an authenticated account session for server requests. Because ReelFetch never collects social logins, uses session cookies, or bypasses access walls, we only enable platforms where unauthenticated public links work reliably.',
+    answer: 'Some services require an authenticated account session or block server-side requests. Because ReelFetch never collects social logins, uses session cookies, or bypasses access walls, we only enable platforms where unauthenticated public links work reliably.',
   },
   {
     question: 'How can copyright holders request URL blocking or submit a DMCA notice?',
@@ -69,7 +69,7 @@ export const fullFaq: FaqItem[] = [
 ];
 
 export const steps: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: Link2, title: 'Copy the video link', text: 'Copy the public URL of a video, Reel, Short, or video pin from a supported platform such as Facebook, YouTube, TikTok, Instagram, X, or Pinterest.' },
+  { icon: Link2, title: 'Copy the video link', text: 'Copy the public URL of a video, Reel, or video pin from a supported platform such as Facebook, TikTok, Instagram, X, or Pinterest.' },
   { icon: ClipboardPaste, title: 'Paste and find video', text: 'Paste the link into the box above and choose Find Video to see the qualities that source returns.' },
   { icon: Download, title: 'Save a listed file', text: 'Choose one of the listed qualities and download it directly through your browser.' },
 ];

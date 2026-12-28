@@ -20,7 +20,7 @@ export type PlatformId =
   | 'pinterest'
   | 'reddit';
 
-export type PlatformStatus = 'Available' | 'Coming Soon' | 'Unavailable';
+export type PlatformStatus = 'Available' | 'Coming Soon' | 'Unavailable' | 'Temporarily unavailable';
 
 type IconName = PlatformId;
 

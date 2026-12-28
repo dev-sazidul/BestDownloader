@@ -7,18 +7,18 @@ import { faqGraph } from '@/lib/structured-data';
 export const generateMetadata = () => buildMetadata('/reelfetch-vs-savefrom');
 
 const reelfetchFacts = [
-  { label: 'Last verified', value: 'December 20, 2026' },
+  { label: 'Last verified', value: 'December 28, 2026' },
   { label: 'Price & account', value: 'Free, no account or sign-up required' },
   { label: 'Browser extension required', value: 'No — works directly in mobile and desktop browsers' },
-  { label: 'Verified public platforms', value: 'Facebook, YouTube (incl. Shorts), TikTok, Instagram (public Reels & video posts), X (Twitter), Pinterest (public video pins)' },
-  { label: 'Quality policy', value: 'Only real resolutions returned by the source (YouTube up to 2160p when provided, merged with FFmpeg when required)' },
+  { label: 'Verified public platforms', value: 'Facebook, TikTok, Instagram (public Reels & video posts), X (Twitter), Pinterest (public video pins)' },
+  { label: 'Quality policy', value: 'Only real resolutions returned by the source (merged with FFmpeg when required)' },
   { label: 'Private / login-only videos', value: 'Not supported (public links only; 512 MB cap)' },
 ] as const;
 
 const comparisonFaq = [
   {
     question: 'How does ReelFetch differ from SaveFrom?',
-    answer: 'SaveFrom is a long-running independent third-party multi-site downloader, while ReelFetch is a web-only, no-account utility focused on six verified public video platforms without requiring browser extensions.',
+    answer: 'SaveFrom is a long-running independent third-party multi-site downloader, while ReelFetch is a web-only, no-account utility focused on five verified public video platforms without requiring browser extensions.',
   },
   {
     question: 'Do I need a browser extension to use ReelFetch?',
@@ -26,7 +26,7 @@ const comparisonFaq = [
   },
   {
     question: 'Which platforms does ReelFetch support?',
-    answer: 'As of December 20, 2026, ReelFetch supports public Facebook, YouTube, TikTok, Instagram Reels/video posts, X (Twitter), and Pinterest video pins.',
+    answer: 'As of December 28, 2026, ReelFetch supports public Facebook, TikTok, Instagram Reels/video posts, X (Twitter), and Pinterest video pins.',
   },
   {
     question: 'Can ReelFetch download private or login-only videos?',
@@ -82,7 +82,7 @@ export default function ReelFetchVsSaveFromPage() {
 
         <h2>Choosing Between Tools</h2>
         <p>
-          Choose <strong>ReelFetch</strong> if you want a clean, web-only downloader with no account or extension requirement across six verified public platforms (<Link href="/platform/facebook">Facebook</Link>, <Link href="/platform/youtube">YouTube</Link>, <Link href="/platform/tiktok">TikTok</Link>, <Link href="/platform/instagram">Instagram</Link>, <Link href="/platform/x">X</Link>, and <Link href="/platform/pinterest">Pinterest</Link>). For third-party tools such as SaveFrom, review their current policies and supported sites directly.
+          Choose <strong>ReelFetch</strong> if you want a clean, web-only downloader with no account or extension requirement across five verified public platforms (<Link href="/platform/facebook">Facebook</Link>, <Link href="/platform/tiktok">TikTok</Link>, <Link href="/platform/instagram">Instagram</Link>, <Link href="/platform/x">X</Link>, and <Link href="/platform/pinterest">Pinterest</Link>). For third-party tools such as SaveFrom, review their current policies and supported sites directly.
         </p>
 
         <div className="rf-form-actions" style={{ marginTop: 18 }}>
@@ -114,7 +114,6 @@ export default function ReelFetchVsSaveFromPage() {
           <nav className="rf-related" aria-label="Related ReelFetch pages">
             <Link href="/">Homepage</Link>
             <Link href="/platform/facebook">Facebook Video Downloader</Link>
-            <Link href="/platform/youtube">YouTube Video Downloader</Link>
             <Link href="/platform/tiktok">TikTok Video Downloader</Link>
             <Link href="/platform/instagram">Instagram Video Downloader</Link>
             <Link href="/platform/x">X (Twitter) Video Downloader</Link>

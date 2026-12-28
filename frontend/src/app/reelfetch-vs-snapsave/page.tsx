@@ -7,10 +7,10 @@ import { faqGraph } from '@/lib/structured-data';
 export const generateMetadata = () => buildMetadata('/reelfetch-vs-snapsave');
 
 const reelfetchFacts = [
-  { label: 'Last verified', value: 'December 20, 2026' },
+  { label: 'Last verified', value: 'December 28, 2026' },
   { label: 'Price & account', value: 'Free, no account or sign-up required' },
-  { label: 'Verified public platforms', value: 'Facebook, YouTube (incl. Shorts), TikTok, Instagram (public Reels & video posts), X (Twitter), Pinterest (public video pins)' },
-  { label: 'Quality policy', value: 'Only real resolutions returned by the source (YouTube up to 2160p when provided, merged with FFmpeg when needed)' },
+  { label: 'Verified public platforms', value: 'Facebook, TikTok, Instagram (public Reels & video posts), X (Twitter), Pinterest (public video pins)' },
+  { label: 'Quality policy', value: 'Only real resolutions returned by the source (merged with FFmpeg when needed)' },
   { label: 'Watermark added', value: 'None (streams the source video without adding a ReelFetch watermark)' },
   { label: 'Private / login-only videos', value: 'Not supported (public links only; 512 MB cap)' },
 ] as const;
@@ -18,7 +18,7 @@ const reelfetchFacts = [
 const comparisonFaq = [
   {
     question: 'How does ReelFetch differ from SnapSave?',
-    answer: 'ReelFetch is a multi-platform public video downloader supporting Facebook, YouTube, TikTok, Instagram Reels/video posts, X (Twitter), and Pinterest in one browser tool, whereas SnapSave is a separate third-party web downloader primarily known for Facebook and Instagram links.',
+    answer: 'ReelFetch is a multi-platform public video downloader supporting Facebook, TikTok, Instagram Reels/video posts, X (Twitter), and Pinterest in one browser tool, whereas SnapSave is a separate third-party web downloader primarily known for Facebook and Instagram links.',
   },
   {
     question: 'Does ReelFetch require an account or paid plan?',
@@ -82,7 +82,7 @@ export default function ReelFetchVsSnapSavePage() {
 
         <h2>Choosing Between Tools</h2>
         <p>
-          Choose <strong>ReelFetch</strong> if you want one browser-based, no-account utility covering six verified public platforms (<Link href="/platform/facebook">Facebook</Link>, <Link href="/platform/youtube">YouTube</Link>, <Link href="/platform/tiktok">TikTok</Link>, <Link href="/platform/instagram">Instagram</Link>, <Link href="/platform/x">X</Link>, and <Link href="/platform/pinterest">Pinterest</Link>) with explicit quality limits and a documented <Link href="/copyright">Copyright &amp; DMCA Policy</Link>. For third-party tools such as SnapSave, review their current terms and privacy disclosures directly before use.
+          Choose <strong>ReelFetch</strong> if you want one browser-based, no-account utility covering five verified public platforms (<Link href="/platform/facebook">Facebook</Link>, <Link href="/platform/tiktok">TikTok</Link>, <Link href="/platform/instagram">Instagram</Link>, <Link href="/platform/x">X</Link>, and <Link href="/platform/pinterest">Pinterest</Link>) with explicit quality limits and a documented <Link href="/copyright">Copyright &amp; DMCA Policy</Link>. For third-party tools such as SnapSave, review their current terms and privacy disclosures directly before use.
         </p>
 
         <div className="rf-form-actions" style={{ marginTop: 18 }}>
@@ -114,7 +114,6 @@ export default function ReelFetchVsSnapSavePage() {
           <nav className="rf-related" aria-label="Related ReelFetch pages">
             <Link href="/">Homepage</Link>
             <Link href="/platform/facebook">Facebook Video Downloader</Link>
-            <Link href="/platform/youtube">YouTube Video Downloader</Link>
             <Link href="/platform/tiktok">TikTok Video Downloader</Link>
             <Link href="/platform/instagram">Instagram Video Downloader</Link>
             <Link href="/platform/x">X (Twitter) Video Downloader</Link>
